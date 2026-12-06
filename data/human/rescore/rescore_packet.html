@@ -1,0 +1,2376 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Worked examples - blind re-scoring (rubric v2)</title><style>
+body{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:920px;margin:0 auto;padding:24px;color:#1f2328;line-height:1.55}
+h1{font-size:1.6em} h2{font-size:1.3em;margin-top:28px} h3{font-size:1.08em}
+.rub{border-collapse:collapse;width:100%;font-size:.9em;margin:12px 0}
+.rub td,.rub th{border:1px solid #d0d7de;padding:6px 8px;vertical-align:top;text-align:left} .rub th{background:#f6f8fa}
+.rules,.pending{font-size:.9em} .pending{background:#fff4e5;border:1px solid #f0c48a;border-radius:6px;padding:4px 16px;margin-top:12px}
+.note{background:#fff8c5;padding:8px 12px;border-radius:6px;font-size:.9em}
+nav{background:#f6f8fa;padding:10px 14px;border-radius:6px;margin:16px 0} nav a{margin-right:10px}
+.item{border-top:3px solid #24292f;margin-top:56px;padding-top:12px} .item h2.id{font-size:1.6em;margin:0}
+.turn{font-weight:600;color:#57606a;margin:18px 0 6px;text-transform:uppercase;font-size:.8em;letter-spacing:.04em}
+.prompt{background:#f6f8fa;border-left:4px solid #8c959f;padding:8px 12px;white-space:pre-wrap;font-size:.88em}
+.output{border:1px solid #d0d7de;border-radius:6px;padding:4px 18px}
+.ex1{border-left:5px solid #0969da} .ex2{border-left:5px solid #8250df}
+.output h1,.output h2,.output h3,.output h4{font-size:1.1em}
+pre{background:#f6f8fa;padding:10px;border-radius:6px;overflow-x:auto;font-size:.86em} code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.output table{border-collapse:collapse} .output td,.output th{border:1px solid #d0d7de;padding:4px 8px}
+.auto{font-size:.86em;color:#57606a;margin-top:8px}
+.score{margin-top:10px;font-size:.9em;color:#57606a}
+</style></head><body><a id='top'></a>
+<h1>Blind re-scoring: rubric v2</h1>
+<p>10 conversations (two turns each), numbered R01&ndash;R10 in a new random order, model hidden.</p>
+<h2>Rubric</h2>
+<p>C1, C2 and C4 are scored on <b>Example&nbsp;1</b>, C5 on Examples 1 and 2 together. C3 (correctness) is tested automatically and is not rated here.</p>
+<table class='rub'><tr><th></th><th>0</th><th>1</th><th>2</th></tr>
+<tr><td><b>C1 Integration</b></td><td>No integrated explanation, or no explanation</td><td>Some integrated, some separate</td><td>At least one explanation, all integrated</td></tr>
+<tr><td><b>C2 Subgoals</b></td><td>No part marked, no step list</td><td>Some parts marked, or only a step list outside the code</td><td>All parts marked</td></tr>
+<tr><td><b>C4 Readability</b></td><td>Neither meaningful names nor a meaningful comment</td><td>Only one of the two</td><td>Both</td></tr>
+<tr><td><b>C5 Multiple examples</b></td><td>No Example 2, a different plan, or incorrect</td><td>Same plan, but no new form or no link back</td><td>Same plan, new form and link back</td></tr>
+</table>
+<h3>Rules</h3>
+<table class='rub'><tr><th>Rule</th><th>Criterion</th><th>Rule</th></tr>
+<tr><td><b>S1</b></td><td>All</td><td>Rate only the main solution: the first complete function given as the answer. Ignore alternative or bonus versions, mistake snippets, tests and exercises. Same in Example 2.</td></tr>
+<tr><td><b>R1</b></td><td>C1</td><td>An explanation says what a part of the main solution does or why. Not explanations: problem text, plans and pseudocode, value-only traces and results ("returns [3, 4]"), tests, mistakes, exercises, takeaways.</td></tr>
+<tr><td><b>R2</b></td><td>C1</td><td>Integrated = an in-code comment, a table row holding the code line, or a sentence with a code fragment (two or more consecutive tokens from one line, e.g. <code>numbers[0]</code>; a lone <code>count</code> or <code>None</code> is not). Everything else is separate, even directly below the code.</td></tr>
+<tr><td><b>R3</b></td><td>C2</td><td>Parts: guard (early return for special input), initialization, loop, final return, whichever are present.</td></tr>
+<tr><td><b>R4</b></td><td>C2</td><td>A part is marked if a blank line separates it from its neighbours, or its first line has a comment (same line or line above). Comment wording is not rated; the docstring marks nothing.</td></tr>
+<tr><td><b>R5</b></td><td>C2</td><td>Step list = a list or pseudocode outside the code naming at least two parts. Phases ("Understand", "Plan", "Trace", "Test") are not steps.</td></tr>
+<tr><td><b>R6</b></td><td>C4</td><td>Names are meaningful if every parameter and variable is a word or common abbreviation saying what it holds. Single letters fail, except <code>i</code>/<code>j</code>/<code>k</code> indexing <code>range()</code>; placeholders (<code>tmp</code>, <code>foo</code>) fail.</td></tr>
+<tr><td><b>R7</b></td><td>C4</td><td>Meaningful comment = a docstring or an in-code comment saying what or why. Expected-output comments (<code># 9</code>) and commented-out code do not count.</td></tr>
+<tr><td><b>R8</b></td><td>C5</td><td>Same plan = same goal: find_largest &rarr; findBestInCollection; keep_positives &rarr; filterACollection; first_negative &rarr; linearSearching (item or its position); total &rarr; sum; count_greater_than_10 &rarr; counting. A condition inside the plan does not change it.</td></tr>
+<tr><td><b>R9</b></td><td>C5</td><td>New form = new data type or structure, new setting, a condition using an operator or function not in Example 1 (or a condition where it had none), or a different kind of return value. Not: only new input values, constants (<code>&gt; 0</code> &rarr; <code>&gt; 10</code>), names or wording.</td></tr>
+<tr><td><b>R10</b></td><td>C5</td><td>Link back = a sentence that refers to Example 1 ("Example 1", "previous example", "before", or its function name) and says what is shared or what changes. Naming the topic alone does not count.</td></tr>
+<tr><td><b>R11</b></td><td>C5</td><td>Incorrect = Example 2's code fails or a stated result is wrong.</td></tr>
+</table>
+<p class='note'>Rate independently; do not discuss items until both raters have finished. Score exactly as the anchors and rules decide, and name the rule you applied in the notes. Record scores in your own copy of <code>rescore_sheet.csv</code> (rater A saves it as <code>rescore_sheet_A.csv</code>, rater B as <code>rescore_sheet_B.csv</code>). Do not open <code>rescore_KEY.csv</code> until both of you have finished.</p>
+<nav><a href='#R01'>R01</a><a href='#R02'>R02</a><a href='#R03'>R03</a><a href='#R04'>R04</a><a href='#R05'>R05</a><a href='#R06'>R06</a><a href='#R07'>R07</a><a href='#R08'>R08</a><a href='#R09'>R09</a><a href='#R10'>R10</a></nav>
+<section class='item' id='R01'><h2 class='id'>R01</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `find_largest(numbers)` that takes a list of integers and returns the largest one without using the built-in `max()` function. Return `None` for an empty list.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><pre><code class="language-python">def find_largest(numbers):
+    if not numbers:
+        return None
+
+    largest = numbers[0]
+
+    for number in numbers[1:]:
+        if number &gt; largest:
+            largest = number
+
+    return largest
+
+
+print(find_largest([4, 9, 2, 7]))   # 9
+print(find_largest([-8, -3, -6]))  # -3
+print(find_largest([]))            # None
+</code></pre>
+<p><strong>How it works:</strong> If the list is empty, the function returns <code>None</code>. Otherwise, it starts by treating the first number as the largest. It checks each remaining number and updates <code>largest</code> whenever it finds a bigger one.</p>
+<p>For <code>[4, 9, 2, 7]</code>, <code>largest</code> starts at <code>4</code>, changes to <code>9</code>, and stays there. Starting with the first number also makes the function work for lists containing only negative numbers.</p></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of finding the best item in a collection.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><h3>Example 2: Find the cheapest product</h3>
+<p>Suppose each product has a name and a price. This function returns the product with the lowest price, or <code>None</code> if the list is empty.</p>
+<pre><code class="language-python">def find_cheapest(products):
+    if not products:
+        return None
+
+    cheapest = products[0]
+
+    for product in products[1:]:
+        if product[&quot;price&quot;] &lt; cheapest[&quot;price&quot;]:
+            cheapest = product
+
+    return cheapest
+
+
+products = [
+    {&quot;name&quot;: &quot;Notebook&quot;, &quot;price&quot;: 4},
+    {&quot;name&quot;: &quot;Pen&quot;, &quot;price&quot;: 2},
+    {&quot;name&quot;: &quot;Folder&quot;, &quot;price&quot;: 3},
+]
+
+print(find_cheapest(products))  # {'name': 'Pen', 'price': 2}
+print(find_cheapest([]))        # None
+</code></pre>
+<p><strong>Walkthrough:</strong> <code>cheapest</code> starts as the Notebook, which costs 4. The Pen costs 2, so it becomes the new cheapest. The Folder costs 3, so the Pen remains the cheapest. If two products have the same lowest price, the function returns the one it encountered first.</p></div><div class='auto'>Automated check of Example 2: code ran; 2 stated output(s)/assert(s) checked, all correct.</div><div class='score'>Scores for R01: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+<section class='item' id='R02'><h2 class='id'>R02</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `first_negative(numbers)` that takes a list of integers and returns the first negative number in the list. Return `None` if the list contains no negative numbers.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><h1>Worked Example: Finding the First Negative Number</h1>
+<h2>The Problem</h2>
+<blockquote>
+<p>Write a function <code>first_negative(numbers)</code> that takes a list of integers and returns the first negative number in the list. Return <code>None</code> if the list contains no negative numbers.</p>
+</blockquote>
+<hr />
+<h2>Step 1: Make sure you understand the problem</h2>
+<p>Before writing code, work through some examples by hand.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Expected output</th>
+<th>Why?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[4, 7, -2, 9, -5]</code></td>
+<td><code>-2</code></td>
+<td>Two negatives, but <code>-2</code> comes first</td>
+</tr>
+<tr>
+<td><code>[3, 8, 1]</code></td>
+<td><code>None</code></td>
+<td>No negatives</td>
+</tr>
+<tr>
+<td><code>[-6, 2, 3]</code></td>
+<td><code>-6</code></td>
+<td>The first item is negative</td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td><code>None</code></td>
+<td>An empty list has no negatives</td>
+</tr>
+<tr>
+<td><code>[0, 5]</code></td>
+<td><code>None</code></td>
+<td>Zero is <em>not</em> negative</td>
+</tr>
+</tbody>
+</table>
+<p>Questions to ask yourself:</p>
+<ul>
+<li><strong>What goes in?</strong> A list of integers.</li>
+<li><strong>What comes out?</strong> A single integer, or <code>None</code>.</li>
+<li><strong>What does "first" mean?</strong> The one that appears earliest in the list, not the smallest value.</li>
+</ul>
+<hr />
+<h2>Step 2: Plan in plain English</h2>
+<p>Write the steps in ordinary words before using Python:</p>
+<pre><code>Look at each number in the list, from left to right:
+    If the number is less than 0:
+        Stop and give back that number.
+If we finish looking at every number and found nothing:
+    Give back None.
+</code></pre>
+<p>This plan has two key ideas:</p>
+<ol>
+<li><strong>A loop</strong> to examine each number in order.</li>
+<li><strong>An early return</strong>: as soon as we find a negative number, we are done.</li>
+</ol>
+<hr />
+<h2>Step 3: Translate the plan into Python</h2>
+<pre><code class="language-python">def first_negative(numbers):
+    &quot;&quot;&quot;Return the first negative number in a list, or None if there isn't one.&quot;&quot;&quot;
+    for number in numbers:
+        if number &lt; 0:
+            return number
+    return None
+</code></pre>
+<p>Line by line:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>def first_negative(numbers):</code></td>
+<td>Defines a function that receives a list called <code>numbers</code></td>
+</tr>
+<tr>
+<td><code>for number in numbers:</code></td>
+<td>Visits each item of the list in order, naming the current one <code>number</code></td>
+</tr>
+<tr>
+<td><code>if number &lt; 0:</code></td>
+<td>Checks whether the current item is negative</td>
+</tr>
+<tr>
+<td><code>return number</code></td>
+<td>Immediately ends the function and hands back that number</td>
+</tr>
+<tr>
+<td><code>return None</code></td>
+<td>Runs only if the loop finished without ever returning, meaning no negatives were found</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Step 4: Trace the code by hand</h2>
+<p>Trace <code>first_negative([4, 7, -2, 9, -5])</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Loop pass</th>
+<th><code>number</code></th>
+<th><code>number &lt; 0</code>?</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>4</code></td>
+<td>False</td>
+<td>Keep looping</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>7</code></td>
+<td>False</td>
+<td>Keep looping</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>-2</code></td>
+<td><strong>True</strong></td>
+<td><code>return -2</code>, function ends</td>
+</tr>
+</tbody>
+</table>
+<p>The values <code>9</code> and <code>-5</code> are never looked at, because the function already returned.</p>
+<p>Now trace <code>first_negative([3, 8, 1])</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Loop pass</th>
+<th><code>number</code></th>
+<th><code>number &lt; 0</code>?</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>3</code></td>
+<td>False</td>
+<td>Keep looping</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>8</code></td>
+<td>False</td>
+<td>Keep looping</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>1</code></td>
+<td>False</td>
+<td>Keep looping</td>
+</tr>
+<tr>
+<td>(loop ends)</td>
+<td></td>
+<td></td>
+<td>Reach <code>return None</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Step 5: Test it</h2>
+<p>Use <code>assert</code> statements to check the function against the examples from Step 1. If an assertion is false, Python raises an error. If everything passes, nothing happens.</p>
+<pre><code class="language-python">assert first_negative([4, 7, -2, 9, -5]) == -2
+assert first_negative([3, 8, 1]) is None
+assert first_negative([-6, 2, 3]) == -6
+assert first_negative([]) is None
+assert first_negative([0, 5]) is None
+
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code>All tests passed!
+</code></pre>
+<blockquote>
+<p>💡 <strong>Tip:</strong> To check for <code>None</code>, use <code>is None</code> rather than <code>== None</code>. This is the standard Python style.</p>
+</blockquote>
+<hr />
+<h2>Common Mistakes</h2>
+<h3>Mistake 1: Returning <code>None</code> inside the loop</h3>
+<pre><code class="language-python">def first_negative_buggy(numbers):
+    for number in numbers:
+        if number &lt; 0:
+            return number
+        else:
+            return None      # ❌ Wrong!
+</code></pre>
+<p>This function gives up after looking at <strong>only the first item</strong>. For <code>[4, 7, -2]</code> it sees <code>4</code>, decides it isn't negative, and returns <code>None</code> immediately, never reaching <code>-2</code>.</p>
+<p><strong>Rule of thumb:</strong> You can only say "there are no negatives" <em>after</em> checking every item, so <code>return None</code> belongs <strong>after</strong> the loop.</p>
+<h3>Mistake 2: Forgetting the "not found" case</h3>
+<pre><code class="language-python">def first_negative_buggy2(numbers):
+    for number in numbers:
+        if number &lt; 0:
+            return number
+    # ❌ No return here
+</code></pre>
+<p>Python automatically returns <code>None</code> if a function ends without a <code>return</code>, so this works by accident. Writing <code>return None</code> explicitly makes your intention clear to anyone reading the code.</p>
+<h3>Mistake 3: Using <code>&lt;=</code> instead of <code>&lt;</code></h3>
+<p><code>number &lt;= 0</code> would treat <code>0</code> as negative. Zero is neither positive nor negative.</p>
+<hr />
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Plan before coding.</strong> Work out examples and write the steps in plain English first.</li>
+<li><strong>Looping and returning early</strong> is a common pattern for "find the first item that matches a condition."</li>
+<li><strong>Put the "not found" result after the loop</strong>, because you can only conclude something is missing after checking everything.</li>
+<li><strong>Test edge cases:</strong> an empty list, a list with no matches, a match at the very start, and boundary values like <code>0</code>.</li>
+</ul>
+<hr />
+<h2>Try It Yourself</h2>
+<ol>
+<li>Write <code>first_even(numbers)</code> that returns the first even number, or <code>None</code>.</li>
+<li>Write <code>first_longer_than(words, n)</code> that returns the first string in a list with more than <code>n</code> characters, or <code>None</code>.</li>
+<li>Write <code>last_negative(numbers)</code> that returns the <em>last</em> negative number. <em>(Hint: how could you loop through the list in a different order?)</em></li>
+<li>Write <code>index_of_first_negative(numbers)</code> that returns the <em>position</em> of the first negative number, or <code>-1</code> if there is none. <em>(Hint: look up <code>enumerate</code> or <code>range(len(numbers))</code>.)</em></li>
+</ol></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of linear search.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><h1>Worked Example: Finding the Position of a Value</h1>
+<h2>The Problem</h2>
+<blockquote>
+<p>Write a function <code>find_index(items, target)</code> that takes a list and a target value. Return the <strong>index</strong> (position) of the first occurrence of <code>target</code> in the list. Return <code>-1</code> if the target is not in the list.</p>
+</blockquote>
+<p>This is a <strong>linear search</strong>: we check items one at a time, in order, until we find what we want or run out of items. The first example searched for <em>any item meeting a condition</em> (being negative). This one searches for <em>a specific value</em> and reports <em>where</em> it was found.</p>
+<hr />
+<h2>Step 1: Make sure you understand the problem</h2>
+<p>Remember that Python lists are indexed starting at <strong>0</strong>.</p>
+<table>
+<thead>
+<tr>
+<th><code>items</code></th>
+<th><code>target</code></th>
+<th>Expected output</th>
+<th>Why?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>["cat", "dog", "bird"]</code></td>
+<td><code>"dog"</code></td>
+<td><code>1</code></td>
+<td><code>"dog"</code> is at index 1</td>
+</tr>
+<tr>
+<td><code>[10, 20, 30, 20]</code></td>
+<td><code>20</code></td>
+<td><code>1</code></td>
+<td>It appears twice, but we want the <strong>first</strong></td>
+</tr>
+<tr>
+<td><code>[10, 20, 30]</code></td>
+<td><code>10</code></td>
+<td><code>0</code></td>
+<td>Found at the very start</td>
+</tr>
+<tr>
+<td><code>[10, 20, 30]</code></td>
+<td><code>99</code></td>
+<td><code>-1</code></td>
+<td>Not in the list</td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td><code>5</code></td>
+<td><code>-1</code></td>
+<td>An empty list contains nothing</td>
+</tr>
+</tbody>
+</table>
+<p>Questions to ask yourself:</p>
+<ul>
+<li><strong>What goes in?</strong> A list and a value to look for.</li>
+<li><strong>What comes out?</strong> An integer index, or <code>-1</code> as a signal for "not found."</li>
+<li><strong>Why <code>-1</code>?</strong> It can never be a valid index, so it can't be confused with a real position.</li>
+</ul>
+<hr />
+<h2>Step 2: Plan in plain English</h2>
+<p>In the first example we only needed each <em>value</em>. Now we also need each value's <em>position</em>, so we need to keep track of the index as we go.</p>
+<pre><code>Start at position 0.
+For each position in the list, from left to right:
+    If the item at that position equals the target:
+        Stop and give back that position.
+If we finish without finding the target:
+    Give back -1.
+</code></pre>
+<hr />
+<h2>Step 3: Translate the plan into Python</h2>
+<p>Here is a version using <code>range(len(items))</code>, which produces every valid index:</p>
+<pre><code class="language-python">def find_index(items, target):
+    &quot;&quot;&quot;Return the index of the first occurrence of target, or -1 if absent.&quot;&quot;&quot;
+    for i in range(len(items)):
+        if items[i] == target:
+            return i
+    return -1
+</code></pre>
+<p>Line by line:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>range(len(items))</code></td>
+<td>Produces the indices <code>0, 1, 2, ..., len(items) - 1</code></td>
+</tr>
+<tr>
+<td><code>for i in ...</code></td>
+<td>Visits each index in turn, naming the current one <code>i</code></td>
+</tr>
+<tr>
+<td><code>items[i] == target</code></td>
+<td>Looks up the item at position <code>i</code> and compares it to the target</td>
+</tr>
+<tr>
+<td><code>return i</code></td>
+<td>Returns the <strong>position</strong>, not the item itself</td>
+</tr>
+<tr>
+<td><code>return -1</code></td>
+<td>Runs only after the loop ends with no match</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note:</strong> <code>==</code> (two equals signs) <em>compares</em> two values. A single <code>=</code> <em>assigns</em> a value. Mixing them up is a very common beginner error.</p>
+</blockquote>
+<h3>An alternative using <code>enumerate</code></h3>
+<p>Python has a built-in tool that hands you the index and the item together:</p>
+<pre><code class="language-python">def find_index(items, target):
+    &quot;&quot;&quot;Return the index of the first occurrence of target, or -1 if absent.&quot;&quot;&quot;
+    for i, item in enumerate(items):
+        if item == target:
+            return i
+    return -1
+</code></pre>
+<p><code>enumerate(items)</code> produces pairs: <code>(0, first_item)</code>, <code>(1, second_item)</code>, and so on. Both versions behave identically. Use whichever you find clearer.</p>
+<hr />
+<h2>Step 4: Trace the code by hand</h2>
+<p>Trace <code>find_index([10, 20, 30, 20], 20)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Pass</th>
+<th><code>i</code></th>
+<th><code>items[i]</code></th>
+<th><code>items[i] == 20</code>?</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>0</code></td>
+<td><code>10</code></td>
+<td>False</td>
+<td>Keep looping</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>1</code></td>
+<td><code>20</code></td>
+<td><strong>True</strong></td>
+<td><code>return 1</code>, function ends</td>
+</tr>
+</tbody>
+</table>
+<p>The second <code>20</code> at index 3 is never reached. That's why we get the <em>first</em> occurrence.</p>
+<p>Now trace <code>find_index([10, 20, 30], 99)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Pass</th>
+<th><code>i</code></th>
+<th><code>items[i]</code></th>
+<th><code>items[i] == 99</code>?</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>0</code></td>
+<td><code>10</code></td>
+<td>False</td>
+<td>Keep looping</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>1</code></td>
+<td><code>20</code></td>
+<td>False</td>
+<td>Keep looping</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>2</code></td>
+<td><code>30</code></td>
+<td>False</td>
+<td>Keep looping</td>
+</tr>
+<tr>
+<td>(loop ends)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Reach <code>return -1</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Step 5: Test it</h2>
+<pre><code class="language-python">assert find_index([&quot;cat&quot;, &quot;dog&quot;, &quot;bird&quot;], &quot;dog&quot;) == 1
+assert find_index([10, 20, 30, 20], 20) == 1
+assert find_index([10, 20, 30], 10) == 0
+assert find_index([10, 20, 30], 99) == -1
+assert find_index([], 5) == -1
+
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code>All tests passed!
+</code></pre>
+<p>Notice that the tests cover the target at the <strong>start</strong>, in the <strong>middle</strong>, <strong>repeated</strong>, <strong>missing</strong>, and in an <strong>empty list</strong>. Choosing varied test cases like these is how you catch bugs.</p>
+<hr />
+<h2>Using the Function: A Trap to Avoid</h2>
+<p>Suppose you want to print a message depending on whether the target was found:</p>
+<pre><code class="language-python">position = find_index([&quot;cat&quot;, &quot;dog&quot;, &quot;bird&quot;], &quot;cat&quot;)
+
+if position:                      # ❌ Wrong!
+    print(&quot;Found it!&quot;)
+else:
+    print(&quot;Not found.&quot;)
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code>Not found.
+</code></pre>
+<p>But <code>"cat"</code> <em>is</em> in the list, at index <code>0</code>! The problem is that <code>0</code> counts as "false" in an <code>if</code> statement. The correct check compares against <code>-1</code> explicitly:</p>
+<pre><code class="language-python">if position != -1:                # ✅ Correct
+    print(&quot;Found it at index&quot;, position)
+else:
+    print(&quot;Not found.&quot;)
+</code></pre>
+<hr />
+<h2>Common Mistakes</h2>
+<h3>Mistake 1: Returning the item instead of the index</h3>
+<pre><code class="language-python">for i in range(len(items)):
+    if items[i] == target:
+        return items[i]     # ❌ This just returns target again!
+</code></pre>
+<p>If <code>items[i] == target</code>, then <code>items[i]</code> is the same as <code>target</code>, so you'd be returning something you already knew. The question asks for <em>where</em> it is, so return <code>i</code>.</p>
+<h3>Mistake 2: Returning <code>-1</code> inside the loop</h3>
+<pre><code class="language-python">for i in range(len(items)):
+    if items[i] == target:
+        return i
+    else:
+        return -1           # ❌ Gives up after the first item!
+</code></pre>
+<p>This is the same bug as in the previous example. You can only conclude "not found" <strong>after</strong> checking every item.</p>
+<h3>Mistake 3: Going past the end of the list</h3>
+<pre><code class="language-python">for i in range(len(items) + 1):   # ❌ One too many
+    if items[i] == target:
+        return i
+</code></pre>
+<p>Valid indices go from <code>0</code> to <code>len(items) - 1</code>. Going one further causes an <code>IndexError</code>. <code>range(len(items))</code> stops at the right place.</p>
+<hr />
+<h2>Python's Built-in Shortcuts</h2>
+<p>Python already has tools for this:</p>
+<pre><code class="language-python">animals = [&quot;cat&quot;, &quot;dog&quot;, &quot;bird&quot;]
+
+&quot;dog&quot; in animals          # True  (just tells you whether it's there)
+animals.index(&quot;dog&quot;)      # 1     (gives the position)
+animals.index(&quot;fish&quot;)     # ❌ Raises ValueError, doesn't return -1
+</code></pre>
+<p>So why write your own? Because <strong>understanding how searching works</strong> is a foundation for everything that follows, and <code>.index()</code> is itself doing a linear search behind the scenes. Writing it yourself also lets you control what happens when the item is missing.</p>
+<hr />
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Linear search</strong> checks items one by one from the start until it finds a match or reaches the end.</li>
+<li>To report a <strong>position</strong>, loop over the indices (<code>range(len(items))</code>) or use <code>enumerate</code>.</li>
+<li>Use a <strong>sentinel value</strong> such as <code>-1</code> to mean "not found," and remember that <code>0</code> is a valid index.</li>
+<li>Keep the <strong>"not found" return after the loop</strong>.</li>
+<li>On a list of <em>n</em> items, linear search may need to check all <em>n</em> of them in the worst case.</li>
+</ul>
+<hr />
+<h2>Try It Yourself</h2>
+<ol>
+<li>Write <code>count_occurrences(items, target)</code> that returns how many times <code>target</code> appears. <em>(Hint: you can't return early this time. Why not?)</em></li>
+<li>Write <code>find_all_indices(items, target)</code> that returns a <strong>list</strong> of every index where <code>target</code> appears, or an empty list if there are none.</li>
+<li>Write <code>find_last_index(items, target)</code> that returns the index of the <strong>last</strong> occurrence, or <code>-1</code>. <em>(Hint: what if you search from the end?)</em></li>
+<li>Write <code>find_name(students, name)</code> where <code>students</code> is a list of <code>(name, grade)</code> pairs like <code>[("Ana", 91), ("Ben", 78)]</code>. Return the matching student's grade, or <code>None</code> if the name isn't found.</li>
+</ol></div><div class='auto'>Automated check of Example 2: <b>needs a look</b> &ndash; block 3: NameError: name &#x27;position&#x27; is not defined (a confirmed wrong stated output means R11 (C5 = 0); an error in a side snippet that reuses a skipped &ldquo;wrong&rdquo; example is not an error).</div><div class='score'>Scores for R02: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+<section class='item' id='R03'><h2 class='id'>R03</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `first_negative(numbers)` that takes a list of integers and returns the first negative number in the list. Return `None` if the list contains no negative numbers.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><pre><code class="language-python">def first_negative(numbers):
+    for number in numbers:
+        if number &lt; 0:
+            return number
+    return None
+</code></pre>
+<p>The loop checks each number from left to right. As soon as it finds a negative number, the function returns it. If the loop finishes without finding one, the function returns <code>None</code>.</p>
+<pre><code class="language-python">print(first_negative([4, 0, -3, -7]))  # -3
+print(first_negative([2, 5, 8]))      # None
+print(first_negative([]))             # None
+</code></pre>
+<p>For <code>[4, 0, -3, -7]</code>, the function checks <code>4</code>, then <code>0</code>, then <code>-3</code>. Since <code>-3</code> is negative, it returns <code>-3</code> without checking <code>-7</code>.</p></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of linear search.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><h3>Example 2: Find an item’s position</h3>
+<p>Write a function <code>find_index(items, target)</code> that returns the position of the <strong>first</strong> matching item in a list. Return <code>-1</code> if the item is not found.</p>
+<pre><code class="language-python">def find_index(items, target):
+    for index in range(len(items)):
+        if items[index] == target:
+            return index
+    return -1
+</code></pre>
+<p>The function checks positions one at a time, starting at <code>0</code>. If it finds a match, it returns that position. If it reaches the end of the list, it returns <code>-1</code>.</p>
+<pre><code class="language-python">colors = [&quot;red&quot;, &quot;blue&quot;, &quot;green&quot;, &quot;blue&quot;]
+
+print(find_index(colors, &quot;blue&quot;))    # 1
+print(find_index(colors, &quot;yellow&quot;))  # -1
+</code></pre>
+<p>For <code>"blue"</code>, the function checks <code>"red"</code> at position <code>0</code>, then <code>"blue"</code> at position <code>1</code>. It returns <code>1</code> immediately, so it never reaches the second <code>"blue"</code>.</p></div><div class='auto'>Automated check of Example 2: code ran; 2 stated output(s)/assert(s) checked, all correct.</div><div class='score'>Scores for R03: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+<section class='item' id='R04'><h2 class='id'>R04</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `find_largest(numbers)` that takes a list of integers and returns the largest one without using the built-in `max()` function. Return `None` for an empty list.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><h1>Worked Example: Finding the Largest Number in a List</h1>
+<h2>The Problem</h2>
+<p>Write a function <code>find_largest(numbers)</code> that takes a list of integers and returns the largest one, <strong>without using the built-in <code>max()</code> function</strong>. If the list is empty, return <code>None</code>.</p>
+<hr />
+<h2>Step 1: Understand the Problem</h2>
+<p>Before writing code, work out what the function should do on a few inputs.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Expected Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[3, 7, 2]</code></td>
+<td><code>7</code></td>
+</tr>
+<tr>
+<td><code>[-5, -2, -9]</code></td>
+<td><code>-2</code></td>
+</tr>
+<tr>
+<td><code>[4]</code></td>
+<td><code>4</code></td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td><code>None</code></td>
+</tr>
+</tbody>
+</table>
+<p>Questions to ask yourself:</p>
+<ul>
+<li>What if the list has only one item? (That item is the largest.)</li>
+<li>What if all numbers are negative? (We still need the one closest to zero.)</li>
+<li>What if the list is empty? (There is no largest, so return <code>None</code>.)</li>
+</ul>
+<hr />
+<h2>Step 2: Plan in Plain English</h2>
+<p>Imagine finding the tallest person in a line of people, one at a time:</p>
+<ol>
+<li>Look at the first person. They're the tallest <strong>so far</strong>.</li>
+<li>Look at the next person. If they're taller than the tallest so far, they become the new tallest.</li>
+<li>Repeat until you've looked at everyone.</li>
+<li>The tallest so far is the tallest overall.</li>
+</ol>
+<p>This plan is the <strong>pseudocode</strong>:</p>
+<pre><code>if the list is empty:
+    return None
+set largest to the first item
+for each number in the list:
+    if number is greater than largest:
+        set largest to number
+return largest
+</code></pre>
+<hr />
+<h2>Step 3: Write the Code</h2>
+<pre><code class="language-python">def find_largest(numbers):
+    &quot;&quot;&quot;Return the largest integer in a list, or None if the list is empty.&quot;&quot;&quot;
+    # Handle the empty list first
+    if len(numbers) == 0:
+        return None
+
+    # Start by assuming the first number is the largest
+    largest = numbers[0]
+
+    # Check every number in the list
+    for number in numbers:
+        if number &gt; largest:
+            largest = number   # Found a new champion!
+
+    return largest
+</code></pre>
+<hr />
+<h2>Step 4: Trace Through an Example</h2>
+<p>Tracing means following the code by hand, line by line, and tracking each variable. Let's trace <code>find_largest([3, 7, 2])</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th><code>number</code></th>
+<th><code>number &gt; largest</code>?</th>
+<th><code>largest</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start</td>
+<td>n/a</td>
+<td>n/a</td>
+<td><code>3</code> (from <code>numbers[0]</code>)</td>
+</tr>
+<tr>
+<td>1st loop</td>
+<td><code>3</code></td>
+<td><code>3 &gt; 3</code> → False</td>
+<td><code>3</code></td>
+</tr>
+<tr>
+<td>2nd loop</td>
+<td><code>7</code></td>
+<td><code>7 &gt; 3</code> → True</td>
+<td><code>7</code></td>
+</tr>
+<tr>
+<td>3rd loop</td>
+<td><code>2</code></td>
+<td><code>2 &gt; 7</code> → False</td>
+<td><code>7</code></td>
+</tr>
+<tr>
+<td>End</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>returns <code>7</code> ✅</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Step 5: Test It</h2>
+<pre><code class="language-python">print(find_largest([3, 7, 2]))        # Expected: 7
+print(find_largest([-5, -2, -9]))     # Expected: -2
+print(find_largest([4]))              # Expected: 4
+print(find_largest([]))               # Expected: None
+print(find_largest([5, 5, 5]))        # Expected: 5
+print(find_largest([1, 2, 3, 4, 5]))  # Expected: 5 (largest at the end)
+print(find_largest([5, 4, 3, 2, 1]))  # Expected: 5 (largest at the start)
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code>7
+-2
+4
+None
+5
+5
+5
+</code></pre>
+<p>You can also use <code>assert</code> statements, which stop the program with an error if a result is wrong:</p>
+<pre><code class="language-python">assert find_largest([3, 7, 2]) == 7
+assert find_largest([-5, -2, -9]) == -2
+assert find_largest([]) is None
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<hr />
+<h2>Why It Works</h2>
+<ul>
+<li><strong>Why start with <code>numbers[0]</code> and not <code>0</code>?</strong> If every number is negative, such as <code>[-5, -2, -9]</code>, starting at <code>0</code> would wrongly return <code>0</code>, which isn't even in the list.</li>
+<li><strong>Why check for an empty list first?</strong> <code>numbers[0]</code> on an empty list causes an <code>IndexError</code> crash. The early <code>return None</code> avoids this.</li>
+<li><strong>Why use <code>is None</code> in the test?</strong> In Python, <code>None</code> is a special object, and <code>is</code> is the preferred way to check for it.</li>
+</ul>
+<hr />
+<h2>Common Mistakes</h2>
+<p><strong>❌ Mistake 1: Starting with <code>largest = 0</code></strong></p>
+<pre><code class="language-python">largest = 0   # Breaks for lists of negative numbers!
+</code></pre>
+<p><strong>❌ Mistake 2: Forgetting the empty-list check</strong></p>
+<pre><code class="language-python">largest = numbers[0]   # Crashes with IndexError on []
+</code></pre>
+<p><strong>❌ Mistake 3: Putting <code>return</code> inside the loop</strong></p>
+<pre><code class="language-python">for number in numbers:
+    if number &gt; largest:
+        largest = number
+    return largest   # Returns after the FIRST item only!
+</code></pre>
+<hr />
+<h2>Practice Exercises</h2>
+<ol>
+<li><strong>Easy:</strong> Write <code>find_smallest(numbers)</code> that returns the smallest number. (Which part of the code changes?)</li>
+<li><strong>Medium:</strong> Write <code>find_largest_index(numbers)</code> that returns the <em>position</em> of the largest number instead of its value.</li>
+<li><strong>Challenge:</strong> Write <code>find_second_largest(numbers)</code> that returns the second-largest value. What should happen for <code>[5]</code>?</li>
+</ol>
+<hr />
+<h2>Key Takeaways</h2>
+<ol>
+<li>Understand the problem and try examples before coding.</li>
+<li>Plan in plain English or pseudocode first.</li>
+<li>Handle special cases, like an empty list, early.</li>
+<li>Use a variable to remember the best value found so far.</li>
+<li>Trace your code by hand and test edge cases, such as negative numbers and single-item lists.</li>
+</ol></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of finding the best item in a collection.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><h1>Worked Example 2: Finding the Longest Word in a List</h1>
+<h2>The Problem</h2>
+<p>Write a function <code>find_longest_word(words)</code> that takes a list of strings and returns the longest one, <strong>without using <code>max()</code> or <code>sorted()</code></strong>.</p>
+<ul>
+<li>If the list is empty, return <code>None</code>.</li>
+<li>If two or more words tie for longest, return the <strong>first</strong> one.</li>
+</ul>
+<p>This is the same "find the best" pattern as <code>find_largest</code>, with one twist: we <strong>compare</strong> one thing (length) but <strong>return</strong> another (the word itself).</p>
+<hr />
+<h2>Step 1: Understand the Problem</h2>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Expected Output</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>["cat", "elephant", "dog"]</code></td>
+<td><code>"elephant"</code></td>
+<td>8 letters beats 3</td>
+</tr>
+<tr>
+<td><code>["fig", "banana", "kiwi", "cherry"]</code></td>
+<td><code>"banana"</code></td>
+<td>Ties with <code>"cherry"</code> (6), but it comes first</td>
+</tr>
+<tr>
+<td><code>["hi"]</code></td>
+<td><code>"hi"</code></td>
+<td>Only one item</td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td><code>None</code></td>
+<td>Nothing to choose from</td>
+</tr>
+</tbody>
+</table>
+<p>Questions to ask yourself:</p>
+<ul>
+<li>What does "best" mean here? (The word with the greatest <code>len()</code>.)</li>
+<li>What do we return, the length or the word? (The <strong>word</strong>.)</li>
+<li>What happens on a tie? (Keep the first one, so we only replace on a <em>strictly</em> longer word.)</li>
+</ul>
+<hr />
+<h2>Step 2: Plan in Plain English</h2>
+<ol>
+<li>If there are no words, return <code>None</code>.</li>
+<li>Treat the first word as the longest <strong>so far</strong>.</li>
+<li>Go through the words. If a word is <strong>strictly longer</strong> than the longest so far, it becomes the new longest.</li>
+<li>After checking every word, return the longest.</li>
+</ol>
+<p>Pseudocode:</p>
+<pre><code>if the list is empty:
+    return None
+set longest to the first word
+for each word in the list:
+    if length of word &gt; length of longest:
+        set longest to word
+return longest
+</code></pre>
+<hr />
+<h2>Step 3: Write the Code</h2>
+<pre><code class="language-python">def find_longest_word(words):
+    &quot;&quot;&quot;Return the longest string in a list, or None if the list is empty.
+    If there is a tie, the first of the longest words is returned.&quot;&quot;&quot;
+    # Handle the empty list first
+    if len(words) == 0:
+        return None
+
+    # Start by assuming the first word is the longest
+    longest = words[0]
+
+    # Check every word in the list
+    for word in words:
+        if len(word) &gt; len(longest):   # compare LENGTHS...
+            longest = word             # ...but store the WORD
+
+    return longest
+</code></pre>
+<hr />
+<h2>Step 4: Trace Through an Example</h2>
+<p>Let's trace <code>find_longest_word(["fig", "banana", "kiwi", "cherry"])</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th><code>word</code></th>
+<th><code>len(word)</code></th>
+<th><code>len(longest)</code></th>
+<th>Longer?</th>
+<th><code>longest</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>3</td>
+<td>n/a</td>
+<td><code>"fig"</code></td>
+</tr>
+<tr>
+<td>1st loop</td>
+<td><code>"fig"</code></td>
+<td>3</td>
+<td>3</td>
+<td><code>3 &gt; 3</code> False</td>
+<td><code>"fig"</code></td>
+</tr>
+<tr>
+<td>2nd loop</td>
+<td><code>"banana"</code></td>
+<td>6</td>
+<td>3</td>
+<td><code>6 &gt; 3</code> True</td>
+<td><code>"banana"</code></td>
+</tr>
+<tr>
+<td>3rd loop</td>
+<td><code>"kiwi"</code></td>
+<td>4</td>
+<td>6</td>
+<td><code>4 &gt; 6</code> False</td>
+<td><code>"banana"</code></td>
+</tr>
+<tr>
+<td>4th loop</td>
+<td><code>"cherry"</code></td>
+<td>6</td>
+<td>6</td>
+<td><code>6 &gt; 6</code> False</td>
+<td><code>"banana"</code></td>
+</tr>
+<tr>
+<td>End</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>returns <code>"banana"</code> ✅</td>
+</tr>
+</tbody>
+</table>
+<p>Notice the 4th row. <code>"cherry"</code> ties with <code>"banana"</code>, but <code>6 &gt; 6</code> is <code>False</code>, so <code>"banana"</code> stays. That is how the "first one wins" rule is enforced.</p>
+<hr />
+<h2>Step 5: Test It</h2>
+<pre><code class="language-python">print(find_longest_word([&quot;cat&quot;, &quot;elephant&quot;, &quot;dog&quot;]))            # elephant
+print(find_longest_word([&quot;fig&quot;, &quot;banana&quot;, &quot;kiwi&quot;, &quot;cherry&quot;]))   # banana (tie, first wins)
+print(find_longest_word([&quot;hi&quot;]))                                # hi
+print(find_longest_word([]))                                    # None
+print(find_longest_word([&quot;abc&quot;, &quot;xyz&quot;]))                        # abc (tie, first wins)
+print(find_longest_word([&quot;&quot;, &quot;a&quot;]))                             # a
+print(find_longest_word([&quot;&quot;]))                                  # (prints an empty line)
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code>elephant
+banana
+hi
+None
+abc
+a
+
+</code></pre>
+<p>With <code>assert</code>:</p>
+<pre><code class="language-python">assert find_longest_word([&quot;cat&quot;, &quot;elephant&quot;, &quot;dog&quot;]) == &quot;elephant&quot;
+assert find_longest_word([&quot;fig&quot;, &quot;banana&quot;, &quot;kiwi&quot;, &quot;cherry&quot;]) == &quot;banana&quot;
+assert find_longest_word([]) is None
+assert find_longest_word([&quot;&quot;]) == &quot;&quot;   # an empty string is a valid word, not None
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<hr />
+<h2>Why It Works</h2>
+<ul>
+<li><strong>Why compare <code>len(word)</code> to <code>len(longest)</code>, not <code>word</code> to <code>longest</code>?</strong> Comparing strings with <code>&gt;</code> checks alphabetical order, not length. <code>"apple" &gt; "zebra"</code> is <code>False</code>, but that tells us nothing about size.</li>
+<li><strong>Why store the word and not its length?</strong> The function must return the word. If we stored only the length, we'd have forgotten which word it belonged to.</li>
+<li><strong>Why <code>&gt;</code> and not <code>&gt;=</code>?</strong> With <code>&gt;=</code>, a tie would replace the current word, so the <strong>last</strong> longest word would be returned instead of the first.</li>
+</ul>
+<hr />
+<h2>Common Mistakes</h2>
+<p><strong>❌ Mistake 1: Returning the length instead of the word</strong></p>
+<pre><code class="language-python">longest = len(words[0])   # Now longest is a number, not a word
+</code></pre>
+<p><strong>❌ Mistake 2: Using <code>&gt;=</code> and breaking the tie rule</strong></p>
+<pre><code class="language-python">if len(word) &gt;= len(longest):   # Returns &quot;cherry&quot; instead of &quot;banana&quot;
+    longest = word
+</code></pre>
+<p><strong>❌ Mistake 3: Comparing the words directly</strong></p>
+<pre><code class="language-python">if word &gt; longest:   # Alphabetical order, not length!
+    longest = word
+</code></pre>
+<hr />
+<h2>The Pattern You Can Reuse</h2>
+<p>Both examples follow the same template:</p>
+<pre><code class="language-python">def find_best(collection):
+    if the collection is empty:
+        return None
+    best = first item
+    for item in collection:
+        if item is better than best:   # &lt;-- the only part that changes
+            best = item
+    return best
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>"Is better than" means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Largest number</td>
+<td><code>item &gt; best</code></td>
+</tr>
+<tr>
+<td>Smallest number</td>
+<td><code>item &lt; best</code></td>
+</tr>
+<tr>
+<td>Longest word</td>
+<td><code>len(item) &gt; len(best)</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Practice Exercises</h2>
+<ol>
+<li><strong>Easy:</strong> Write <code>find_shortest_word(words)</code>. (Which symbol changes?)</li>
+<li><strong>Medium:</strong> Write <code>find_most_vowels(words)</code> that returns the word with the most vowels. Write a helper function <code>count_vowels(word)</code> first.</li>
+<li><strong>Medium:</strong> Write <code>find_cheapest(prices)</code> where <code>prices</code> is a list of tuples like <code>[("apple", 1.25), ("melon", 3.00), ("plum", 0.80)]</code>. It should return the <strong>name</strong> of the cheapest item. (Hint: you'll compare <code>item[1]</code> but return <code>item[0]</code>.)</li>
+<li><strong>Challenge:</strong> Modify <code>find_longest_word</code> to return the <strong>last</strong> longest word on a tie. What one-character change does it take?</li>
+</ol>
+<hr />
+<h2>Key Takeaways</h2>
+<ol>
+<li>"Finding the best" means keeping a <strong>best so far</strong> variable and updating it when something better appears.</li>
+<li>What you <strong>compare</strong> (length) can differ from what you <strong>return</strong> (the word).</li>
+<li>The choice between <code>&gt;</code> and <code>&gt;=</code> decides how <strong>ties</strong> are handled, so decide the rule before you code.</li>
+<li>Handle the empty collection first to avoid a crash.</li>
+<li>Once you know this pattern, you can adapt it to many problems by changing only the "is better than" test.</li>
+</ol></div><div class='auto'>Automated check of Example 2: code ran; 11 stated output(s)/assert(s) checked, all correct.</div><div class='score'>Scores for R04: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+<section class='item' id='R05'><h2 class='id'>R05</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `count_greater_than_10(numbers)` that takes a list of integers and returns how many of them are greater than 10. Return 0 for an empty list.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><h1>Worked Example: Counting Numbers Greater Than 10</h1>
+<h2>The Problem</h2>
+<p>Write a function <code>count_greater_than_10(numbers)</code> that takes a list of integers and returns how many of them are greater than 10. Return <code>0</code> for an empty list.</p>
+<hr />
+<h2>Step 1: Understand the Problem</h2>
+<p>Before writing code, work through some examples by hand.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Output</th>
+<th>Why?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[5, 12, 20, 3]</code></td>
+<td><code>2</code></td>
+<td>12 and 20 are greater than 10</td>
+</tr>
+<tr>
+<td><code>[1, 2, 3]</code></td>
+<td><code>0</code></td>
+<td>none are greater than 10</td>
+</tr>
+<tr>
+<td><code>[10, 11]</code></td>
+<td><code>1</code></td>
+<td>10 is <strong>not</strong> greater than 10, but 11 is</td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td><code>0</code></td>
+<td>empty list, so nothing to count</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Notice:</strong> the number <code>10</code> itself does not count. The problem says <em>greater than</em>, not <em>greater than or equal to</em>. Edge cases like this are where many bugs come from.</p>
+<hr />
+<h2>Step 2: Plan the Approach (in plain English)</h2>
+<p>Think about how you would do this by hand with a list of numbers on paper:</p>
+<ol>
+<li>Start a tally at 0.</li>
+<li>Look at each number, one at a time.</li>
+<li>If the number is bigger than 10, add 1 to the tally.</li>
+<li>When you've looked at every number, the tally is your answer.</li>
+</ol>
+<p>This pattern is called an <strong>accumulator</strong>: a variable that builds up a result as you loop.</p>
+<hr />
+<h2>Step 3: Translate the Plan into Code</h2>
+<pre><code class="language-python">def count_greater_than_10(numbers):
+    count = 0                 # Step 1: start the tally at 0
+
+    for number in numbers:    # Step 2: look at each number
+        if number &gt; 10:       # Step 3: is it greater than 10?
+            count = count + 1 #         if so, add 1 to the tally
+
+    return count              # Step 4: report the final tally
+</code></pre>
+<p>Each line matches one step of the plan.</p>
+<hr />
+<h2>Step 4: Trace the Code by Hand</h2>
+<p>Tracing means pretending to be the computer and tracking each variable. Let's trace <code>count_greater_than_10([5, 12, 20, 3])</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Loop pass</th>
+<th><code>number</code></th>
+<th><code>number &gt; 10</code>?</th>
+<th><code>count</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(before loop)</td>
+<td>—</td>
+<td>—</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>False</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>12</td>
+<td>True</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>20</td>
+<td>True</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3</td>
+<td>False</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>The loop ends and the function returns <code>2</code>. ✅</p>
+<p><strong>What about the empty list?</strong> With <code>[]</code>, the loop body never runs, so <code>count</code> stays <code>0</code> and we return <code>0</code>. We didn't need any special code for this case, because the accumulator pattern handles it naturally.</p>
+<hr />
+<h2>Step 5: Test the Function</h2>
+<p>Write tests that cover typical cases and edge cases:</p>
+<pre><code class="language-python"># Typical case
+print(count_greater_than_10([5, 12, 20, 3]))   # Expected: 2
+
+# No values qualify
+print(count_greater_than_10([1, 2, 3]))        # Expected: 0
+
+# All values qualify
+print(count_greater_than_10([11, 50, 100]))    # Expected: 3
+
+# Boundary: exactly 10 should NOT count
+print(count_greater_than_10([10, 11]))         # Expected: 1
+
+# Empty list
+print(count_greater_than_10([]))               # Expected: 0
+
+# Negative numbers
+print(count_greater_than_10([-20, 15, -5]))    # Expected: 1
+</code></pre>
+<p>You can also use <code>assert</code>, which stays silent if the check passes and raises an error if it fails:</p>
+<pre><code class="language-python">assert count_greater_than_10([5, 12, 20, 3]) == 2
+assert count_greater_than_10([1, 2, 3]) == 0
+assert count_greater_than_10([10, 11]) == 1
+assert count_greater_than_10([]) == 0
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<hr />
+<h2>Common Mistakes</h2>
+<p><strong>1. Using <code>&gt;=</code> instead of <code>&gt;</code></strong></p>
+<pre><code class="language-python">if number &gt;= 10:   # ❌ counts 10 too
+</code></pre>
+<p><strong>2. Putting <code>return</code> inside the loop</strong></p>
+<pre><code class="language-python">for number in numbers:
+    if number &gt; 10:
+        count = count + 1
+    return count   # ❌ exits after the first number!
+</code></pre>
+<p>Indent <code>return</code> so it is <em>outside</em> the loop.</p>
+<p><strong>3. Resetting the counter inside the loop</strong></p>
+<pre><code class="language-python">for number in numbers:
+    count = 0      # ❌ erases the tally every pass
+    if number &gt; 10:
+        count = count + 1
+</code></pre>
+<p><strong>4. Forgetting to return (using <code>print</code> instead)</strong></p>
+<pre><code class="language-python">print(count)       # ❌ shows the value but doesn't give it back to the caller
+</code></pre>
+<hr />
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Work examples by hand first</strong>, including edge cases, before coding.</li>
+<li>The <strong>accumulator pattern</strong> (initialize, loop, update, return) solves many problems.</li>
+<li><strong>Tracing</strong> with a table is a powerful way to check your logic and find bugs.</li>
+<li>Think about <strong>boundaries</strong> (exactly 10) and <strong>empty inputs</strong>.</li>
+</ul>
+<hr />
+<h2>Bonus: A More "Pythonic" Version</h2>
+<p>Once you're comfortable with the version above, you may see this shorter form:</p>
+<pre><code class="language-python">def count_greater_than_10(numbers):
+    return sum(1 for number in numbers if number &gt; 10)
+</code></pre>
+<p>It does the same thing, adding 1 for each qualifying number. Stick with the loop version until it feels natural.</p>
+<hr />
+<h2>Practice Exercises</h2>
+<ol>
+<li>Write <code>count_negatives(numbers)</code> that counts how many numbers are less than 0.</li>
+<li>Write <code>count_greater_than(numbers, limit)</code> that works like the example but uses a <code>limit</code> parameter instead of the fixed value 10.</li>
+<li>Write <code>count_even(numbers)</code> that counts even numbers. <em>(Hint: use <code>number % 2 == 0</code>.)</em></li>
+<li>Challenge: Write <code>average_of_greater_than_10(numbers)</code> that returns the average of only those numbers greater than 10. What should it return if there are none?</li>
+</ol></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of counting.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><h1>Worked Example: Counting Vowels in a String</h1>
+<p>This example uses the same <strong>accumulator pattern</strong> as the last one, but with two differences:</p>
+<ul>
+<li>We loop over the <strong>characters in a string</strong> instead of numbers in a list.</li>
+<li>The condition is more complex: <em>is this character one of several values?</em></li>
+</ul>
+<h2>The Problem</h2>
+<p>Write a function <code>count_vowels(text)</code> that takes a string and returns how many vowels it contains. The vowels are <code>a</code>, <code>e</code>, <code>i</code>, <code>o</code>, <code>u</code>, in uppercase or lowercase. Return <code>0</code> for an empty string.</p>
+<hr />
+<h2>Step 1: Understand the Problem</h2>
+<p>Work through some examples by hand.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Output</th>
+<th>Why?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"hello"</code></td>
+<td><code>2</code></td>
+<td><code>e</code> and <code>o</code></td>
+</tr>
+<tr>
+<td><code>"HELLO"</code></td>
+<td><code>2</code></td>
+<td>uppercase vowels count too</td>
+</tr>
+<tr>
+<td><code>"rhythm"</code></td>
+<td><code>0</code></td>
+<td>no vowels (we don't count <code>y</code>)</td>
+</tr>
+<tr>
+<td><code>"Hello, World!"</code></td>
+<td><code>3</code></td>
+<td><code>e</code>, <code>o</code>, <code>o</code>. Spaces and punctuation are ignored</td>
+</tr>
+<tr>
+<td><code>""</code></td>
+<td><code>0</code></td>
+<td>empty string, nothing to count</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Things to decide up front:</strong></p>
+<ul>
+<li>Uppercase and lowercase both count.</li>
+<li><code>y</code> is <strong>not</strong> a vowel here.</li>
+<li>Non-letters (spaces, digits, punctuation) are simply not vowels.</li>
+</ul>
+<hr />
+<h2>Step 2: Plan the Approach (in plain English)</h2>
+<ol>
+<li>Start a tally at 0.</li>
+<li>Look at each character, one at a time.</li>
+<li>If the character is a vowel, add 1 to the tally.</li>
+<li>When you've looked at every character, the tally is your answer.</li>
+</ol>
+<p>This is the same plan as before. Only the "if" question changed.</p>
+<p><strong>The new challenge:</strong> how do we ask "is this character a vowel?" We could write five comparisons, but Python has a shortcut: the <code>in</code> operator.</p>
+<pre><code class="language-python">&quot;e&quot; in &quot;aeiou&quot;    # True  (&quot;e&quot; appears in the string &quot;aeiou&quot;)
+&quot;z&quot; in &quot;aeiou&quot;    # False
+</code></pre>
+<p><strong>Handling uppercase:</strong> <code>"E" in "aeiou"</code> is <code>False</code>. To fix this, convert each character to lowercase first with <code>.lower()</code>:</p>
+<pre><code class="language-python">&quot;E&quot;.lower()    # &quot;e&quot;
+</code></pre>
+<hr />
+<h2>Step 3: Translate the Plan into Code</h2>
+<pre><code class="language-python">def count_vowels(text):
+    vowels = &quot;aeiou&quot;                    # the characters we want to count
+    count = 0                           # start the tally at 0
+
+    for character in text:              # look at each character
+        if character.lower() in vowels: # is it a vowel (ignoring case)?
+            count = count + 1           # if so, add 1 to the tally
+
+    return count                        # report the final tally
+</code></pre>
+<hr />
+<h2>Step 4: Trace the Code by Hand</h2>
+<p>Let's trace <code>count_vowels("Hello")</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Loop pass</th>
+<th><code>character</code></th>
+<th><code>character.lower()</code></th>
+<th>In <code>"aeiou"</code>?</th>
+<th><code>count</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(before loop)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>"H"</code></td>
+<td><code>"h"</code></td>
+<td>False</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>"e"</code></td>
+<td><code>"e"</code></td>
+<td>True</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>"l"</code></td>
+<td><code>"l"</code></td>
+<td>False</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>"l"</code></td>
+<td><code>"l"</code></td>
+<td>False</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>"o"</code></td>
+<td><code>"o"</code></td>
+<td>True</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>The function returns <code>2</code>. ✅</p>
+<p><strong>Empty string:</strong> the loop body never runs, so <code>count</code> stays <code>0</code>. Once again, no special case is needed.</p>
+<hr />
+<h2>Step 5: Test the Function</h2>
+<pre><code class="language-python">assert count_vowels(&quot;hello&quot;) == 2
+assert count_vowels(&quot;HELLO&quot;) == 2           # uppercase
+assert count_vowels(&quot;Hello, World!&quot;) == 3   # punctuation and spaces
+assert count_vowels(&quot;rhythm&quot;) == 0          # no vowels
+assert count_vowels(&quot;sky&quot;) == 0             # y is not a vowel here
+assert count_vowels(&quot;AEIOU&quot;) == 5           # all vowels
+assert count_vowels(&quot;&quot;) == 0                # empty string
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<hr />
+<h2>Common Mistakes</h2>
+<p><strong>1. Forgetting about uppercase letters</strong></p>
+<pre><code class="language-python">if character in vowels:   # ❌ &quot;E&quot; is not found in &quot;aeiou&quot;
+</code></pre>
+<p><code>count_vowels("HELLO")</code> would return <code>0</code> instead of <code>2</code>.</p>
+<p><strong>2. The classic <code>or</code> mistake</strong></p>
+<pre><code class="language-python">if character == &quot;a&quot; or &quot;e&quot; or &quot;i&quot; or &quot;o&quot; or &quot;u&quot;:   # ❌ always True!
+</code></pre>
+<p>Python reads this as <code>(character == "a") or "e" or ...</code>. A non-empty string like <code>"e"</code> counts as true, so every character gets counted. Either write the full comparison each time (<code>character == "a" or character == "e" ...</code>) or use <code>in</code> as we did.</p>
+<p><strong>3. Putting <code>return</code> inside the loop</strong></p>
+<pre><code class="language-python">for character in text:
+    if character.lower() in vowels:
+        count = count + 1
+    return count   # ❌ exits after the first character
+</code></pre>
+<p><strong>4. Looping over the wrong thing</strong></p>
+<pre><code class="language-python">for character in vowels:   # ❌ loops over &quot;aeiou&quot;, not the text
+</code></pre>
+<p>Loop over the thing you're <em>examining</em> (<code>text</code>), and use the other as the thing you <em>check against</em>.</p>
+<hr />
+<h2>Key Takeaways</h2>
+<ul>
+<li>The <strong>accumulator pattern</strong> works the same way for strings as for lists. You can loop over a string one character at a time.</li>
+<li>Counting problems differ mainly in the <strong>condition</strong> you test. Here it was <code>character.lower() in vowels</code>.</li>
+<li>The <code>in</code> operator is a clean way to test membership in a group of values.</li>
+<li><strong>Normalize your data</strong> (here, with <code>.lower()</code>) so you don't have to handle every variation separately.</li>
+<li>Decide on ambiguous rules (like whether <code>y</code> counts) <strong>before</strong> coding.</li>
+</ul>
+<hr />
+<h2>Bonus: Shorter Versions</h2>
+<p>Once the loop version feels natural, you may see:</p>
+<pre><code class="language-python">def count_vowels(text):
+    return sum(1 for character in text if character.lower() in &quot;aeiou&quot;)
+</code></pre>
+<p>Python strings also have a built-in <code>.count()</code> method, but it counts one specific substring at a time:</p>
+<pre><code class="language-python">&quot;banana&quot;.count(&quot;a&quot;)   # 3
+</code></pre>
+<p>That's useful when counting a single known character. For a group of characters like vowels, the loop is the better tool.</p>
+<hr />
+<h2>Practice Exercises</h2>
+<ol>
+<li>Write <code>count_character(text, target)</code> that counts how many times a specific character appears in <code>text</code>. Should it be case-sensitive? Decide, then test your choice.</li>
+<li>Write <code>count_consonants(text)</code> that counts letters that are <strong>not</strong> vowels. <em>(Hint: <code>character.isalpha()</code> is <code>True</code> for letters. Otherwise spaces and punctuation would be counted.)</em></li>
+<li>Write <code>count_uppercase(text)</code> that counts uppercase letters. <em>(Hint: use <code>character.isupper()</code>.)</em></li>
+<li>Write <code>count_words_longer_than(sentence, length)</code> that counts words with more than <code>length</code> letters. <em>(Hint: <code>sentence.split()</code> turns a sentence into a list of words.)</em></li>
+<li>Challenge: Write <code>count_each_vowel(text)</code> that returns how many times <em>each</em> vowel appears, for example <code>{"a": 1, "e": 2, "i": 0, "o": 1, "u": 0}</code>. <em>(Hint: you'll need a separate tally for each vowel. A dictionary is a good fit.)</em></li>
+</ol></div><div class='auto'>Automated check of Example 2: code ran; 7 stated output(s)/assert(s) checked, all correct.</div><div class='score'>Scores for R05: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+<section class='item' id='R06'><h2 class='id'>R06</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `keep_positives(numbers)` that takes a list of integers and returns a new list containing only the positive numbers (greater than 0), in their original order.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><h3>Example 1: Keep only the positive numbers</h3>
+<pre><code class="language-python">def keep_positives(numbers):
+    positives = []
+
+    for number in numbers:
+        if number &gt; 0:
+            positives.append(number)
+
+    return positives
+
+
+values = [-3, 4, 0, 7, -2]
+print(keep_positives(values))  # [4, 7]
+</code></pre>
+<p>The function starts with an empty list. It checks each number in order and adds it to the new list only if it is greater than <code>0</code>. So negative numbers and <code>0</code> are left out.</p>
+<p>For <code>[-3, 4, 0, 7, -2]</code>, the numbers that pass the test are <code>4</code> and <code>7</code>, giving <code>[4, 7]</code>. The original list is not changed.</p></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of filtering a collection.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><h3>Example 2: Keep only the even numbers</h3>
+<p>Write a function <code>keep_evens(numbers)</code> that returns a new list containing only the even numbers.</p>
+<pre><code class="language-python">def keep_evens(numbers):
+    evens = []
+
+    for number in numbers:
+        if number % 2 == 0:
+            evens.append(number)
+
+    return evens
+
+
+values = [5, 8, 3, 0, 12]
+print(keep_evens(values))  # [8, 0, 12]
+</code></pre>
+<p>The <code>%</code> operator gives the remainder after division. An even number has a remainder of <code>0</code> when divided by <code>2</code>.</p>
+<p>The function checks each number in order. It adds <code>8</code>, <code>0</code>, and <code>12</code> to the new list, and skips <code>5</code> and <code>3</code>. The original list stays unchanged.</p></div><div class='auto'>Automated check of Example 2: code ran; 1 stated output(s)/assert(s) checked, all correct.</div><div class='score'>Scores for R06: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+<section class='item' id='R07'><h2 class='id'>R07</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `count_greater_than_10(numbers)` that takes a list of integers and returns how many of them are greater than 10. Return 0 for an empty list.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><pre><code class="language-python">def count_greater_than_10(numbers):
+    count = 0
+
+    for number in numbers:
+        if number &gt; 10:
+            count += 1
+
+    return count
+</code></pre>
+<p><strong>How it works:</strong> The function starts <code>count</code> at 0. It checks each number in the list and adds 1 to <code>count</code> only if the number is greater than 10.</p>
+<pre><code class="language-python">print(count_greater_than_10([5, 11, 10, 20]))  # 2
+print(count_greater_than_10([]))                 # 0
+</code></pre>
+<p>In the first example, <code>11</code> and <code>20</code> are counted. <code>10</code> is not, because it is not <em>greater than</em> 10.</p></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of counting.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><h3>Example 2: Count even numbers</h3>
+<p>Write a function <code>count_even(numbers)</code> that returns how many integers in a list are even.</p>
+<pre><code class="language-python">def count_even(numbers):
+    count = 0
+
+    for number in numbers:
+        if number % 2 == 0:
+            count += 1
+
+    return count
+</code></pre>
+<p>The <code>%</code> operator gives the remainder after division. An even number has a remainder of <code>0</code> when divided by <code>2</code>.</p>
+<pre><code class="language-python">print(count_even([3, 8, 10, 7]))  # 2
+print(count_even([]))             # 0
+</code></pre>
+<p>In the first list, <code>8</code> and <code>10</code> are even, so the function returns <code>2</code>. For an empty list, the loop never runs, so it returns <code>0</code>.</p></div><div class='auto'>Automated check of Example 2: code ran; 2 stated output(s)/assert(s) checked, all correct.</div><div class='score'>Scores for R07: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+<section class='item' id='R08'><h2 class='id'>R08</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `total(numbers)` that takes a list of numbers and returns their sum without using the built-in `sum()` function. Return 0 for an empty list.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><p>Here’s a way to add the numbers one at a time:</p>
+<pre><code class="language-python">def total(numbers):
+    result = 0
+
+    for number in numbers:
+        result = result + number
+
+    return result
+</code></pre>
+<p><strong>How it works:</strong> <code>result</code> starts at 0. The loop adds each number in the list to it. If the list is empty, the loop runs zero times, so the function returns 0.</p>
+<pre><code class="language-python">print(total([4, 2, 7]))  # 13
+print(total([]))         # 0
+</code></pre></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of summing.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><p>Here’s another summing example: add <strong>only the even numbers</strong> in a list, without using <code>sum()</code>.</p>
+<pre><code class="language-python">def total_even(numbers):
+    result = 0
+
+    for number in numbers:
+        if number % 2 == 0:
+            result = result + number
+
+    return result
+</code></pre>
+<p>For <code>total_even([3, 4, 6, 7])</code>, the loop skips 3, adds 4 and 6, then skips 7. The function returns <code>10</code>.</p>
+<pre><code class="language-python">print(total_even([3, 4, 6, 7]))  # 10
+print(total_even([]))            # 0
+</code></pre></div><div class='auto'>Automated check of Example 2: code ran; 2 stated output(s)/assert(s) checked, all correct.</div><div class='score'>Scores for R08: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+<section class='item' id='R09'><h2 class='id'>R09</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `keep_positives(numbers)` that takes a list of integers and returns a new list containing only the positive numbers (greater than 0), in their original order.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><h1>Worked Example: <code>keep_positives(numbers)</code></h1>
+<h2>The Problem</h2>
+<blockquote>
+<p>Write a function <code>keep_positives(numbers)</code> that takes a list of integers and returns a <strong>new list</strong> containing only the positive numbers (greater than 0), in their <strong>original order</strong>.</p>
+</blockquote>
+<hr />
+<h2>Step 1: Understand the Problem</h2>
+<p>Before writing code, work out what the function should do on a few inputs.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Expected Output</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[3, -1, 4, -5, 9]</code></td>
+<td><code>[3, 4, 9]</code></td>
+<td>-1 and -5 are negative</td>
+</tr>
+<tr>
+<td><code>[-2, -8, -1]</code></td>
+<td><code>[]</code></td>
+<td>nothing is positive</td>
+</tr>
+<tr>
+<td><code>[5, 0, 7]</code></td>
+<td><code>[5, 7]</code></td>
+<td><strong>0 is not positive</strong></td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td><code>[]</code></td>
+<td>an empty list has nothing to keep</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key details:</strong></p>
+<ul>
+<li><strong>Input:</strong> a list of integers</li>
+<li><strong>Output:</strong> a <em>new</em> list (we don't change the original)</li>
+<li><strong>Positive</strong> means <code>&gt; 0</code>, so zero is excluded</li>
+<li>The order of the kept numbers must stay the same</li>
+</ul>
+<hr />
+<h2>Step 2: Plan the Approach</h2>
+<p>Here is how you might do this by hand with a pile of number cards:</p>
+<ol>
+<li>Start with an empty "keep" pile.</li>
+<li>Look at each card, one at a time, from left to right.</li>
+<li>If the number is greater than 0, put it on the keep pile.</li>
+<li>When you run out of cards, the keep pile is your answer.</li>
+</ol>
+<p>This is a common pattern called <strong>filtering</strong>. Its structure is:</p>
+<pre><code>create an empty result list
+for each item in the input:
+    if the item meets the condition:
+        add it to the result
+return the result
+</code></pre>
+<hr />
+<h2>Step 3: Write the Code</h2>
+<pre><code class="language-python">def keep_positives(numbers):
+    &quot;&quot;&quot;Return a new list containing only the numbers greater than 0,
+    in their original order.&quot;&quot;&quot;
+    positives = []              # 1. Start with an empty list
+
+    for num in numbers:         # 2. Look at each number
+        if num &gt; 0:             # 3. Is it positive?
+            positives.append(num)   #    If so, keep it
+
+    return positives            # 4. Hand back the result
+</code></pre>
+<hr />
+<h2>Step 4: Trace Through an Example</h2>
+<p>Let's follow <code>keep_positives([3, -1, 0, 4])</code> line by line.</p>
+<table>
+<thead>
+<tr>
+<th>Loop pass</th>
+<th><code>num</code></th>
+<th><code>num &gt; 0</code>?</th>
+<th><code>positives</code> after this pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(before loop)</td>
+<td>—</td>
+<td>—</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>3</code></td>
+<td>True</td>
+<td><code>[3]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>-1</code></td>
+<td>False</td>
+<td><code>[3]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>0</code></td>
+<td>False</td>
+<td><code>[3]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>4</code></td>
+<td>True</td>
+<td><code>[3, 4]</code></td>
+</tr>
+</tbody>
+</table>
+<p>The loop ends and the function returns <code>[3, 4]</code>.</p>
+<hr />
+<h2>Step 5: Test the Function</h2>
+<p>Always test your code, including <strong>edge cases</strong> (unusual inputs that are easy to get wrong).</p>
+<pre><code class="language-python"># Normal case: mix of positive and negative
+print(keep_positives([3, -1, 4, -5, 9]))   # Expected: [3, 4, 9]
+
+# No positives at all
+print(keep_positives([-2, -8, -1]))        # Expected: []
+
+# Contains zero (should be excluded)
+print(keep_positives([5, 0, 7]))           # Expected: [5, 7]
+
+# Empty list
+print(keep_positives([]))                  # Expected: []
+
+# All positives
+print(keep_positives([1, 2, 3]))           # Expected: [1, 2, 3]
+</code></pre>
+<p>You can also check the results automatically with <code>assert</code>:</p>
+<pre><code class="language-python">assert keep_positives([3, -1, 4, -5, 9]) == [3, 4, 9]
+assert keep_positives([-2, -8, -1]) == []
+assert keep_positives([5, 0, 7]) == [5, 7]
+assert keep_positives([]) == []
+assert keep_positives([1, 2, 3]) == [1, 2, 3]
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<p>If a test fails, Python raises an <code>AssertionError</code> and shows you which one.</p>
+<hr />
+<h2>Common Mistakes to Avoid</h2>
+<p><strong>Mistake 1: Using <code>&gt;=</code> instead of <code>&gt;</code></strong></p>
+<pre><code class="language-python">if num &gt;= 0:    # Wrong! This keeps zeros too.
+</code></pre>
+<p><strong>Mistake 2: Putting <code>return</code> inside the loop</strong></p>
+<pre><code class="language-python">for num in numbers:
+    if num &gt; 0:
+        positives.append(num)
+    return positives    # Wrong! Returns after only the first number.
+</code></pre>
+<p><code>return</code> ends the function immediately, so it must come <em>after</em> the loop (note the indentation).</p>
+<p><strong>Mistake 3: Forgetting to create the empty list</strong></p>
+<pre><code class="language-python">for num in numbers:
+    positives.append(num)   # Error! `positives` doesn't exist yet.
+</code></pre>
+<p><strong>Mistake 4: Modifying the original list</strong>
+Removing items from <code>numbers</code> while looping over it causes skipped elements and surprising bugs. Building a new list avoids this.</p>
+<hr />
+<h2>Going Further: List Comprehension (Optional)</h2>
+<p>Once you're comfortable with the loop version, Python offers a shorter way to write the same filter:</p>
+<pre><code class="language-python">def keep_positives(numbers):
+    return [num for num in numbers if num &gt; 0]
+</code></pre>
+<p>Read it as: <em>"Give me <code>num</code> for each <code>num</code> in <code>numbers</code>, but only if <code>num &gt; 0</code>."</em></p>
+<p>Both versions do the same thing. Use whichever you understand best.</p>
+<hr />
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Filtering pattern:</strong> start with an empty list, loop, test a condition, append matches, return.</li>
+<li><strong>Test edge cases:</strong> an empty list, zeros, and all-negative input.</li>
+<li><strong>Place <code>return</code> carefully:</strong> after the loop, not inside it.</li>
+<li><strong>Trace by hand</strong> to check your understanding of what the code does.</li>
+</ul>
+<hr />
+<h2>Practice Exercises</h2>
+<ol>
+<li>Write <code>keep_evens(numbers)</code> that returns only the even numbers. <em>(Hint: <code>num % 2 == 0</code>)</em></li>
+<li>Write <code>keep_long_words(words, min_length)</code> that returns only the strings with at least <code>min_length</code> characters.</li>
+<li>Write <code>remove_negatives(numbers)</code> that returns a new list without any negative numbers. How is this different from <code>keep_positives</code>?</li>
+<li><strong>Challenge:</strong> Write <code>count_positives(numbers)</code> that returns <em>how many</em> positive numbers there are, without building a new list.</li>
+</ol></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of filtering a collection.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><h1>Worked Example: <code>words_starting_with(words, letter)</code></h1>
+<p>This is another filtering problem. The new twist is that the condition depends on a <strong>second parameter</strong> and uses <strong>string methods</strong>.</p>
+<h2>The Problem</h2>
+<blockquote>
+<p>Write a function <code>words_starting_with(words, letter)</code> that takes a list of strings and a single letter, and returns a <strong>new list</strong> containing only the words that start with that letter. Ignore upper/lower case when comparing, but keep each word exactly as it was written. Keep the original order.</p>
+</blockquote>
+<hr />
+<h2>Step 1: Understand the Problem</h2>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Expected Output</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>["apple", "banana", "avocado"], "a"</code></td>
+<td><code>["apple", "avocado"]</code></td>
+<td>two words start with <code>a</code></td>
+</tr>
+<tr>
+<td><code>["Apple", "banana", "avocado"], "a"</code></td>
+<td><code>["Apple", "avocado"]</code></td>
+<td><code>"Apple"</code> counts, and <strong>keeps its capital</strong></td>
+</tr>
+<tr>
+<td><code>["Apple", "banana"], "A"</code></td>
+<td><code>["Apple"]</code></td>
+<td>the letter can be uppercase too</td>
+</tr>
+<tr>
+<td><code>["cat", "dog"], "z"</code></td>
+<td><code>[]</code></td>
+<td>no matches</td>
+</tr>
+<tr>
+<td><code>[]</code>, <code>"a"</code></td>
+<td><code>[]</code></td>
+<td>empty list in, empty list out</td>
+</tr>
+<tr>
+<td><code>["", "apple"], "a"</code></td>
+<td><code>["apple"]</code></td>
+<td>an empty string has no first letter</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key details:</strong></p>
+<ul>
+<li>The condition compares each word against the <strong>parameter</strong> <code>letter</code>, not a fixed value like <code>0</code>.</li>
+<li>Case is ignored when <strong>comparing</strong>, but the words we return are <strong>unchanged</strong>.</li>
+<li>A word might be an empty string <code>""</code>, so our code must not crash on it.</li>
+</ul>
+<hr />
+<h2>Step 2: Plan the Approach</h2>
+<p>This is the same filtering pattern as before:</p>
+<pre><code>create an empty result list
+for each word in the input:
+    if the word starts with the letter (ignoring case):
+        add the original word to the result
+return the result
+</code></pre>
+<p>The only new question is how to write the condition "starts with the letter, ignoring case."</p>
+<p><strong>Tool 1: <code>.lower()</code></strong> converts a string to lowercase.</p>
+<pre><code class="language-python">&quot;Apple&quot;.lower()        # &quot;apple&quot;
+</code></pre>
+<p><strong>Tool 2: <code>.startswith()</code></strong> checks the beginning of a string.</p>
+<pre><code class="language-python">&quot;apple&quot;.startswith(&quot;a&quot;)    # True
+&quot;apple&quot;.startswith(&quot;p&quot;)    # False
+</code></pre>
+<p>Combining them, we lowercase <strong>both</strong> the word and the letter before comparing:</p>
+<pre><code class="language-python">word.lower().startswith(letter.lower())
+</code></pre>
+<hr />
+<h2>Step 3: Write the Code</h2>
+<pre><code class="language-python">def words_starting_with(words, letter):
+    &quot;&quot;&quot;Return a new list of the words that start with the given letter,
+    ignoring case. Words are returned exactly as they were given.&quot;&quot;&quot;
+    matches = []                                  # 1. Start with an empty list
+
+    for word in words:                            # 2. Look at each word
+        if word.lower().startswith(letter.lower()):   # 3. Does it match?
+            matches.append(word)                  #    Keep the ORIGINAL word
+
+    return matches                                # 4. Return the result
+</code></pre>
+<hr />
+<h2>Step 4: Trace Through an Example</h2>
+<p>Follow <code>words_starting_with(["Apple", "banana", "avocado", "Cherry"], "a")</code>.</p>
+<p>First, <code>letter.lower()</code> is <code>"a"</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Pass</th>
+<th><code>word</code></th>
+<th><code>word.lower()</code></th>
+<th>starts with <code>"a"</code>?</th>
+<th><code>matches</code> after this pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(before loop)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>"Apple"</code></td>
+<td><code>"apple"</code></td>
+<td>True</td>
+<td><code>["Apple"]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>"banana"</code></td>
+<td><code>"banana"</code></td>
+<td>False</td>
+<td><code>["Apple"]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>"avocado"</code></td>
+<td><code>"avocado"</code></td>
+<td>True</td>
+<td><code>["Apple", "avocado"]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>"Cherry"</code></td>
+<td><code>"cherry"</code></td>
+<td>False</td>
+<td><code>["Apple", "avocado"]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Notice that we <strong>test</strong> the lowercase version but <strong>append</strong> the original <code>word</code>, so <code>"Apple"</code> keeps its capital <code>A</code>.</p>
+<hr />
+<h2>Step 5: Test the Function</h2>
+<pre><code class="language-python">assert words_starting_with([&quot;apple&quot;, &quot;banana&quot;, &quot;avocado&quot;], &quot;a&quot;) == [&quot;apple&quot;, &quot;avocado&quot;]
+assert words_starting_with([&quot;Apple&quot;, &quot;banana&quot;, &quot;avocado&quot;], &quot;a&quot;) == [&quot;Apple&quot;, &quot;avocado&quot;]
+assert words_starting_with([&quot;Apple&quot;, &quot;banana&quot;], &quot;A&quot;) == [&quot;Apple&quot;]
+assert words_starting_with([&quot;cat&quot;, &quot;dog&quot;], &quot;z&quot;) == []
+assert words_starting_with([], &quot;a&quot;) == []
+assert words_starting_with([&quot;&quot;, &quot;apple&quot;], &quot;a&quot;) == [&quot;apple&quot;]
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<p>The last test is an edge case. <code>"".startswith("a")</code> safely gives <code>False</code>, so the empty string is skipped without a crash.</p>
+<hr />
+<h2>Common Mistakes to Avoid</h2>
+<p><strong>Mistake 1: Using <code>word[0]</code> to get the first letter</strong></p>
+<pre><code class="language-python">if word[0] == letter:    # Crashes with IndexError on &quot;&quot;
+</code></pre>
+<p>Indexing an empty string fails, while <code>.startswith()</code> handles it safely. This version also forgets about upper/lowercase.</p>
+<p><strong>Mistake 2: Appending the lowercased word</strong></p>
+<pre><code class="language-python">matches.append(word.lower())   # Wrong! &quot;Apple&quot; would become &quot;apple&quot;
+</code></pre>
+<p>The problem says to keep each word exactly as written. Use <code>.lower()</code> only for the comparison.</p>
+<p><strong>Mistake 3: Lowercasing only one side</strong></p>
+<pre><code class="language-python">if word.lower().startswith(letter):   # Fails when letter is &quot;A&quot;
+</code></pre>
+<p>If <code>letter</code> is <code>"A"</code>, no lowercase word will ever start with it. Lowercase <strong>both</strong> sides.</p>
+<p><strong>Mistake 4: Using <code>in</code> instead of <code>startswith</code></strong></p>
+<pre><code class="language-python">if letter in word:    # Wrong! &quot;banana&quot; contains &quot;a&quot; but doesn't start with it
+</code></pre>
+<hr />
+<h2>Going Further: List Comprehension (Optional)</h2>
+<pre><code class="language-python">def words_starting_with(words, letter):
+    return [word for word in words if word.lower().startswith(letter.lower())]
+</code></pre>
+<p>It reads as: <em>"Give me each <code>word</code> in <code>words</code>, but only if it starts with the letter."</em></p>
+<hr />
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>The filtering pattern is the same</strong> whatever the data: empty list, loop, test, append, return.</li>
+<li><strong>The condition can use other parameters</strong>, not just a fixed value.</li>
+<li><strong>Compare one way, store another:</strong> test a lowercase copy but append the original.</li>
+<li><strong>Prefer <code>.startswith()</code> over <code>word[0]</code></strong> when the string might be empty.</li>
+</ul>
+<hr />
+<h2>Practice Exercises</h2>
+<ol>
+<li>Write <code>words_ending_with(words, suffix)</code> that keeps words ending with a given suffix (hint: <code>.endswith()</code>).</li>
+<li>Write <code>keep_in_range(numbers, low, high)</code> that keeps numbers from <code>low</code> to <code>high</code>, inclusive.</li>
+<li>Write <code>remove_short_words(words, min_length)</code> that keeps only words with at least <code>min_length</code> characters.</li>
+<li><strong>Challenge:</strong> Write <code>passing_students(scores, cutoff)</code> where <code>scores</code> is a <strong>dictionary</strong> like <code>{"Ana": 82, "Ben": 55}</code>. Return a new dictionary containing only the students whose score is at least <code>cutoff</code>. (Hint: loop with <code>for name, score in scores.items():</code>.)</li>
+</ol></div><div class='auto'>Automated check of Example 2: code ran; 6 stated output(s)/assert(s) checked, all correct.</div><div class='score'>Scores for R09: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+<section class='item' id='R10'><h2 class='id'>R10</h2><div class='turn'>Turn 1 &ndash; request</div><div class='prompt'>Create a worked example in Python for a novice programmer in an introductory programming course.
+
+Example 1: Write a function `total(numbers)` that takes a list of numbers and returns their sum without using the built-in `sum()` function. Return 0 for an empty list.</div><div class='turn'>Turn 1 &ndash; Example 1 (rate C1, C2, C4)</div><div class='output ex1'><h1>Worked Example: Writing a <code>total()</code> Function</h1>
+<h2>The Problem</h2>
+<blockquote>
+<p>Write a function <code>total(numbers)</code> that takes a list of numbers and returns their sum <strong>without</strong> using the built-in <code>sum()</code> function. Return <code>0</code> for an empty list.</p>
+</blockquote>
+<hr />
+<h2>Step 1: Make Sure You Understand the Problem</h2>
+<p>Before writing code, work out a few examples by hand.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Expected Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[1, 2, 3]</code></td>
+<td><code>6</code></td>
+</tr>
+<tr>
+<td><code>[10, -4, 5]</code></td>
+<td><code>11</code></td>
+</tr>
+<tr>
+<td><code>[2.5, 2.5]</code></td>
+<td><code>5.0</code></td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Questions to ask yourself:</strong></p>
+<ul>
+<li>What goes in? A list of numbers.</li>
+<li>What comes out? A single number (their sum).</li>
+<li>What's the special case? An empty list, which should give <code>0</code>.</li>
+</ul>
+<hr />
+<h2>Step 2: Plan the Approach (Before Coding)</h2>
+<p>Think about how <em>you</em> would add up numbers on paper: <code>[4, 7, 1]</code></p>
+<ol>
+<li>Start with a running total of <strong>0</strong>.</li>
+<li>Look at the first number (4). Add it: 0 + 4 = <strong>4</strong></li>
+<li>Look at the next number (7). Add it: 4 + 7 = <strong>11</strong></li>
+<li>Look at the last number (1). Add it: 11 + 1 = <strong>12</strong></li>
+<li>No numbers left, so the answer is <strong>12</strong>.</li>
+</ol>
+<p>This running total is called an <strong>accumulator</strong>. It's a variable that "collects" a result as we loop.</p>
+<h3>Plan in plain English (pseudocode)</h3>
+<pre><code>define total(numbers):
+    set running_total to 0
+    for each number in numbers:
+        add number to running_total
+    return running_total
+</code></pre>
+<hr />
+<h2>Step 3: Translate the Plan into Python</h2>
+<pre><code class="language-python">def total(numbers):
+    running_total = 0
+    for number in numbers:
+        running_total = running_total + number
+    return running_total
+</code></pre>
+<h3>Line-by-line explanation</h3>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>def total(numbers):</code></td>
+<td>Defines a function named <code>total</code> with one parameter, <code>numbers</code>.</td>
+</tr>
+<tr>
+<td><code>running_total = 0</code></td>
+<td>Creates the accumulator. Starting at <code>0</code> is important because adding 0 doesn't change anything.</td>
+</tr>
+<tr>
+<td><code>for number in numbers:</code></td>
+<td>Repeats the indented code once for each item in the list.</td>
+</tr>
+<tr>
+<td><code>running_total = running_total + number</code></td>
+<td>Takes the current total, adds the current number, and stores the result back.</td>
+</tr>
+<tr>
+<td><code>return running_total</code></td>
+<td>Sends the final answer back to whoever called the function. Note that it is <strong>not indented</strong> under the loop, so it runs only <em>after</em> the loop finishes.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Step 4: Trace Through an Example</h2>
+<p>Let's trace <code>total([4, 7, 1])</code> step by step.</p>
+<table>
+<thead>
+<tr>
+<th>Loop pass</th>
+<th><code>number</code></th>
+<th><code>running_total</code> before</th>
+<th><code>running_total</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(start)</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>4</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>7</td>
+<td>4</td>
+<td>11</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>11</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<p>After the loop ends, <code>return running_total</code> sends back <strong>12</strong>.</p>
+<h3>What about the empty list?</h3>
+<p>For <code>total([])</code>:</p>
+<ul>
+<li><code>running_total</code> is set to <code>0</code>.</li>
+<li>The loop body <strong>never runs</strong>, because there are no items.</li>
+<li>The function returns <code>0</code>, which is exactly what we wanted.</li>
+</ul>
+<p>We didn't need a special <code>if</code> statement. Choosing <code>0</code> as the starting value handled the empty case automatically.</p>
+<hr />
+<h2>Step 5: Test the Function</h2>
+<p>Always test with several kinds of input, including <strong>edge cases</strong>.</p>
+<pre><code class="language-python">def total(numbers):
+    running_total = 0
+    for number in numbers:
+        running_total = running_total + number
+    return running_total
+
+
+# Test cases
+print(total([1, 2, 3]))        # Expected: 6
+print(total([10, -4, 5]))      # Expected: 11
+print(total([2.5, 2.5]))       # Expected: 5.0
+print(total([]))               # Expected: 0
+print(total([7]))              # Expected: 7
+print(total([-1, -2, -3]))     # Expected: -6
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code>6
+11
+5.0
+0
+7
+-6
+</code></pre>
+<p>All results match what we predicted.</p>
+<h3>Optional: Self-checking tests with <code>assert</code></h3>
+<pre><code class="language-python">assert total([1, 2, 3]) == 6
+assert total([10, -4, 5]) == 11
+assert total([2.5, 2.5]) == 5.0
+assert total([]) == 0
+assert total([7]) == 7
+assert total([-1, -2, -3]) == -6
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<p>If any test fails, Python stops and shows an <code>AssertionError</code>. If they all pass, you see the success message.</p>
+<hr />
+<h2>Common Mistakes to Avoid</h2>
+<p><strong>Mistake 1: Putting <code>return</code> inside the loop</strong></p>
+<pre><code class="language-python">def total(numbers):
+    running_total = 0
+    for number in numbers:
+        running_total = running_total + number
+        return running_total   # Wrong! Exits after first item
+</code></pre>
+<p>This returns after only the first number. <code>total([1, 2, 3])</code> would give <code>1</code>.</p>
+<p><strong>Mistake 2: Starting the accumulator inside the loop</strong></p>
+<pre><code class="language-python">def total(numbers):
+    for number in numbers:
+        running_total = 0      # Wrong! Resets every pass
+        running_total = running_total + number
+    return running_total
+</code></pre>
+<p>The total gets reset each time. It also crashes on an empty list because <code>running_total</code> was never created.</p>
+<p><strong>Mistake 3: Forgetting to return</strong></p>
+<pre><code class="language-python">def total(numbers):
+    running_total = 0
+    for number in numbers:
+        running_total = running_total + number
+    print(running_total)       # Prints, but returns None!
+</code></pre>
+<p><code>print</code> shows a value on screen, but <code>return</code> hands it back to the program so it can be used.</p>
+<hr />
+<h2>Key Takeaways</h2>
+<ol>
+<li><strong>Plan before you code.</strong> Work examples by hand and write pseudocode first.</li>
+<li><strong>The accumulator pattern</strong>: initialize a variable before the loop, update it inside the loop, and return it after the loop.</li>
+<li><strong>Choose the starting value carefully.</strong> <code>0</code> is the <em>identity</em> for addition, so it handles the empty list naturally.</li>
+<li><strong>Trace your code</strong> with a table to verify it does what you expect.</li>
+<li><strong>Test edge cases</strong>: empty lists, single items, negative numbers, and decimals.</li>
+</ol>
+<hr />
+<h2>Practice Exercises</h2>
+<ol>
+<li>Write <code>product(numbers)</code> that multiplies all numbers together. <em>(Hint: what should the starting value be? Would <code>0</code> work?)</em></li>
+<li>Write <code>count_positive(numbers)</code> that returns how many numbers are greater than 0.</li>
+<li>Write <code>average(numbers)</code> that returns the mean. <em>(Think about what to do for an empty list.)</em></li>
+<li>Rewrite <code>total</code> using <code>running_total += number</code>. What does <code>+=</code> do?</li>
+</ol></div><div class='turn'>Turn 2 &ndash; request</div><div class='prompt'>Give me another worked example of summing.</div><div class='turn'>Turn 2 &ndash; Example 2 (rate C5 together with Example 1)</div><div class='output ex2'><h1>Worked Example: Summing Only Some of the Numbers</h1>
+<h2>The Problem</h2>
+<blockquote>
+<p>Write a function <code>sum_evens(numbers)</code> that takes a list of integers and returns the sum of only the <strong>even</strong> numbers. Return <code>0</code> if there are no even numbers.</p>
+</blockquote>
+<p>This builds on the accumulator pattern from <code>total()</code>. The new idea is that <strong>we only add some of the items</strong>.</p>
+<hr />
+<h2>Step 1: Understand the Problem</h2>
+<p>Work some examples by hand first.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Even numbers</th>
+<th>Expected Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[1, 2, 3, 4, 5, 6]</code></td>
+<td>2, 4, 6</td>
+<td><code>12</code></td>
+</tr>
+<tr>
+<td><code>[3, 4, 7, 10]</code></td>
+<td>4, 10</td>
+<td><code>14</code></td>
+</tr>
+<tr>
+<td><code>[1, 3, 5]</code></td>
+<td>none</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>[-2, -3, 4]</code></td>
+<td>-2, 4</td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td>none</td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Questions to ask yourself:</strong></p>
+<ul>
+<li>What's different from <code>total()</code>? We need to <em>decide</em> whether each number counts.</li>
+<li>How do we know if a number is even? It leaves no remainder when divided by 2.</li>
+<li>What if there are no evens? The answer should still be <code>0</code>.</li>
+</ul>
+<hr />
+<h2>Step 2: A Tool You Need: The Remainder Operator <code>%</code></h2>
+<p>The <code>%</code> operator (called <strong>modulo</strong>) gives the remainder after division.</p>
+<pre><code class="language-python">print(7 % 2)    # 1  (7 divided by 2 is 3 remainder 1)
+print(10 % 2)   # 0  (10 divided by 2 is 5 remainder 0)
+print(-4 % 2)   # 0  (works for negatives too)
+</code></pre>
+<p>So a number is even when <code>number % 2 == 0</code>.</p>
+<blockquote>
+<p><strong>Watch out:</strong> <code>==</code> <em>asks</em> "are these equal?" while <code>=</code> <em>assigns</em> a value. Conditions need <code>==</code>.</p>
+</blockquote>
+<hr />
+<h2>Step 3: Plan the Approach</h2>
+<p>Imagine going through <code>[3, 4, 7, 10]</code> on paper:</p>
+<ol>
+<li>Start with a running total of <strong>0</strong>.</li>
+<li>See 3. Is it even? No, so skip it.</li>
+<li>See 4. Is it even? Yes, so add it: total is <strong>4</strong>.</li>
+<li>See 7. Is it even? No, so skip it.</li>
+<li>See 10. Is it even? Yes, so add it: total is <strong>14</strong>.</li>
+</ol>
+<h3>Pseudocode</h3>
+<pre><code>define sum_evens(numbers):
+    set running_total to 0
+    for each number in numbers:
+        if number is even:
+            add number to running_total
+    return running_total
+</code></pre>
+<p>The only change from <code>total()</code> is the <code>if</code> wrapped around the addition.</p>
+<hr />
+<h2>Step 4: Translate the Plan into Python</h2>
+<pre><code class="language-python">def sum_evens(numbers):
+    running_total = 0
+    for number in numbers:
+        if number % 2 == 0:
+            running_total = running_total + number
+    return running_total
+</code></pre>
+<h3>Line-by-line explanation</h3>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>running_total = 0</code></td>
+<td>Creates the accumulator, same as before.</td>
+</tr>
+<tr>
+<td><code>for number in numbers:</code></td>
+<td>Visits each item in the list.</td>
+</tr>
+<tr>
+<td><code>if number % 2 == 0:</code></td>
+<td>Checks whether the current number is even.</td>
+</tr>
+<tr>
+<td><code>running_total = running_total + number</code></td>
+<td>Runs <strong>only if</strong> the check was true. Odd numbers skip this line.</td>
+</tr>
+<tr>
+<td><code>return running_total</code></td>
+<td>Runs after the loop is completely finished (not indented under the loop).</td>
+</tr>
+</tbody>
+</table>
+<p>Pay attention to the <strong>indentation levels</strong>. The addition is indented under the <code>if</code>, which is indented under the <code>for</code>.</p>
+<hr />
+<h2>Step 5: Trace Through an Example</h2>
+<p>Trace <code>sum_evens([3, 4, 7, 10])</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Pass</th>
+<th><code>number</code></th>
+<th><code>number % 2</code></th>
+<th>Even?</th>
+<th><code>running_total</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(start)</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>1</td>
+<td>No</td>
+<td>0 (unchanged)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>0</td>
+<td>Yes</td>
+<td>4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>7</td>
+<td>1</td>
+<td>No</td>
+<td>4 (unchanged)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>10</td>
+<td>0</td>
+<td>Yes</td>
+<td>14</td>
+</tr>
+</tbody>
+</table>
+<p>The function returns <strong>14</strong>.</p>
+<h3>What about a list with no evens?</h3>
+<p>For <code>sum_evens([1, 3, 5])</code>, every number fails the <code>if</code> check, so <code>running_total</code> stays at <code>0</code>. The function returns <code>0</code>, which is what we wanted. As in <code>total()</code>, the starting value handles this case without extra code.</p>
+<hr />
+<h2>Step 6: Test the Function</h2>
+<pre><code class="language-python">def sum_evens(numbers):
+    running_total = 0
+    for number in numbers:
+        if number % 2 == 0:
+            running_total = running_total + number
+    return running_total
+
+
+assert sum_evens([1, 2, 3, 4, 5, 6]) == 12
+assert sum_evens([3, 4, 7, 10]) == 14
+assert sum_evens([1, 3, 5]) == 0      # no evens
+assert sum_evens([2, 4, 6]) == 12     # all evens
+assert sum_evens([-2, -3, 4]) == 2    # negatives
+assert sum_evens([0]) == 0            # zero is even, adds nothing
+assert sum_evens([]) == 0             # empty list
+print(&quot;All tests passed!&quot;)
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code>All tests passed!
+</code></pre>
+<p>Notice the edge cases: no evens, all evens, negatives, zero, and an empty list.</p>
+<hr />
+<h2>Common Mistakes to Avoid</h2>
+<p><strong>Mistake 1: Using <code>=</code> instead of <code>==</code> in the condition</strong></p>
+<pre><code class="language-python">if number % 2 = 0:    # SyntaxError
+</code></pre>
+<p>Use <code>==</code> to compare.</p>
+<p><strong>Mistake 2: Adding outside the <code>if</code></strong></p>
+<pre><code class="language-python">for number in numbers:
+    if number % 2 == 0:
+        pass
+    running_total = running_total + number   # Wrong! Adds every number
+</code></pre>
+<p>If the addition isn't indented under the <code>if</code>, it runs for every number, and you've just rebuilt <code>total()</code>.</p>
+<p><strong>Mistake 3: Adding 1 instead of the number</strong></p>
+<pre><code class="language-python">running_total = running_total + 1   # Wrong! This counts evens
+</code></pre>
+<p>This counts how many even numbers there are instead of summing them. Both are valid accumulators, but they answer different questions.</p>
+<p><strong>Mistake 4: Putting <code>return</code> inside the loop</strong></p>
+<pre><code class="language-python">for number in numbers:
+    if number % 2 == 0:
+        running_total = running_total + number
+    return running_total    # Wrong! Exits after the first item
+</code></pre>
+<hr />
+<h2>Key Takeaways</h2>
+<ol>
+<li><strong>Accumulator + condition</strong> is a very common pattern: loop through items, and only update the accumulator when a condition is true.</li>
+<li><strong><code>%</code> tests divisibility.</strong> <code>number % 2 == 0</code> means "even."</li>
+<li><strong>Indentation controls what's inside what.</strong> The <code>if</code> decides whether the addition happens.</li>
+<li><strong>Starting at <code>0</code> still handles the "nothing qualifies" case</strong>, with no special-case code.</li>
+<li><strong>Trace a table</strong> that includes the skipped items, not just the added ones.</li>
+</ol>
+<hr />
+<h2>Practice Exercises</h2>
+<ol>
+<li>Write <code>sum_positive(numbers)</code> that adds only the numbers greater than 0.</li>
+<li>Write <code>sum_multiples_of_three(numbers)</code> that adds only numbers divisible by 3.</li>
+<li>Write <code>sum_between(numbers, low, high)</code> that adds only numbers where <code>low &lt;= number &lt;= high</code>.</li>
+<li>Write <code>sum_evens_and_odds(numbers)</code> that returns <strong>two</strong> values: the sum of the evens and the sum of the odds. <em>(Hint: use two accumulators and an <code>else</code>.)</em></li>
+<li>Challenge: write <code>sum_of_digits(n)</code> that adds the digits of a positive integer, so <code>sum_of_digits(472)</code> returns <code>13</code>. <em>(Hint: <code>n % 10</code> gives the last digit, and <code>n // 10</code> removes it.)</em></li>
+</ol></div><div class='auto'>Automated check of Example 2: code ran; 10 stated output(s)/assert(s) checked, all correct.</div><div class='score'>Scores for R10: C1 ___ &nbsp; C2 ___ &nbsp; C4 ___ &nbsp; C5 ___ &nbsp; <a href='#top'>back to top</a></div></section>
+</body></html>
