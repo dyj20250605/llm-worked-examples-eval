@@ -1,0 +1,21 @@
+model_id,problem_id,run,C3,normal_passed,edge_passed,forbidden_builtin,n_candidate_blocks,ex1_mismatches,ex2_status,ex2_checked,ex2_errors,ex2_mismatches,extracted_file,note
+claude-sonnet-5-5,counting,1,2,2/2,3/3,False,1,,ok,8,,,anthropic_claude-sonnet-5-5_counting_run1.py,
+claude-sonnet-5-5,counting,2,2,2/2,3/3,False,2,,ok,7,,,anthropic_claude-sonnet-5-5_counting_run2.py,
+claude-sonnet-5-5,counting,3,2,2/2,3/3,False,2,,ok,13,,,anthropic_claude-sonnet-5-5_counting_run3.py,
+claude-sonnet-5-5,counting,pilot,2,2/2,3/3,False,2,,ok,7,,,anthropic_claude-sonnet-5-5_counting_runpilot.py,
+claude-sonnet-5-5,filterACollection,1,2,2/2,3/3,False,2,,ok,7,,,anthropic_claude-sonnet-5-5_filterACollection_run1.py,
+claude-sonnet-5-5,filterACollection,2,2,2/2,3/3,False,2,,ok,7,,,anthropic_claude-sonnet-5-5_filterACollection_run2.py,
+claude-sonnet-5-5,filterACollection,3,2,2/2,3/3,False,2,,ok,6,,,anthropic_claude-sonnet-5-5_filterACollection_run3.py,
+claude-sonnet-5-5,filterACollection,pilot,2,2/2,3/3,False,2,,ok,6,,,anthropic_claude-sonnet-5-5_filterACollection_runpilot.py,
+claude-sonnet-5-5,findBestInCollection,1,2,2/2,3/3,False,1,,incorrect,0,,,anthropic_claude-sonnet-5-5_findBestInCollection_run1.py,ex2: no runnable code; ex2: no stated outputs or asserts to check
+claude-sonnet-5-5,findBestInCollection,2,2,2/2,3/3,False,1,,incorrect,0,,,anthropic_claude-sonnet-5-5_findBestInCollection_run2.py,ex2: no runnable code; ex2: no stated outputs or asserts to check
+claude-sonnet-5-5,findBestInCollection,3,2,2/2,3/3,False,1,,review,11,,"expected '(prints an empty line)', got ''",anthropic_claude-sonnet-5-5_findBestInCollection_run3.py,
+claude-sonnet-5-5,findBestInCollection,pilot,2,2/2,3/3,False,2,,ok,11,,,anthropic_claude-sonnet-5-5_findBestInCollection_runpilot.py,
+claude-sonnet-5-5,linearSearching,1,2,2/2,4/4,False,2,,ok,8,,,anthropic_claude-sonnet-5-5_linearSearching_run1.py,
+claude-sonnet-5-5,linearSearching,2,2,2/2,4/4,False,2,,ok,8,,,anthropic_claude-sonnet-5-5_linearSearching_run2.py,
+claude-sonnet-5-5,linearSearching,3,2,2/2,4/4,False,1,,incorrect,5,block 3: NameError: name 'position' is not defined,,anthropic_claude-sonnet-5-5_linearSearching_run3.py,
+claude-sonnet-5-5,linearSearching,pilot,2,2/2,4/4,False,1,,ok,5,,,anthropic_claude-sonnet-5-5_linearSearching_runpilot.py,
+claude-sonnet-5-5,sum,1,2,2/2,2/2,False,2,,ok,10,,,anthropic_claude-sonnet-5-5_sum_run1.py,
+claude-sonnet-5-5,sum,2,2,2/2,2/2,False,2,,ok,15,,,anthropic_claude-sonnet-5-5_sum_run2.py,
+claude-sonnet-5-5,sum,3,2,2/2,2/2,False,2,,ok,10,,,anthropic_claude-sonnet-5-5_sum_run3.py,
+claude-sonnet-5-5,sum,pilot,2,2/2,2/2,False,2,,ok,9,,,anthropic_claude-sonnet-5-5_sum_runpilot.py,

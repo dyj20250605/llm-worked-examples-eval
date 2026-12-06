@@ -1,0 +1,11 @@
+﻿item_id,provider,problem_id,run,C1,C2,C4,C5,notes
+E01,openai,findBestInCollection,3,0,0,1,1,explanation质量很差，完全就在后面一坨，然后这个虽然他给了另一个worked example但是完全是重复的问题
+E02,anthropic,findBestInCollection,3,2,2,2,2,
+E03,openai,filterACollection,1,0,0,1,1,"没有purpose comment,这个问题很类似啊"
+E04,anthropic,filterACollection,3,2,2,2,2,
+E05,openai,linearSearching,3,1,0,1,1,
+E06,anthropic,linearSearching,3,2,1,2,2,
+E07,anthropic,sum,3,2,1,1,2,
+E08,anthropic,counting,2,2,2,2,2,
+E09,openai,counting,1,1,0,1,1,
+E10,openai,sum,2,1,0,1,1,

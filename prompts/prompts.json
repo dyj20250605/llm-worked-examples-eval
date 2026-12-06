@@ -1,0 +1,42 @@
+{
+  "design": "two-turn follow-up, topic named",
+  "template_1": "Create a worked example in Python for a novice programmer in an introductory programming course.\n\nExample 1: {problem}",
+  "followup": "Give me another worked example of {topic}.",
+  "problems": [
+    {
+      "problem_id": "counting",
+      "topic": "counting",
+      "problem_1": "Write a function `count_greater_than_10(numbers)` that takes a list of integers and returns how many of them are greater than 10. Return 0 for an empty list.",
+      "prompt_1": "Create a worked example in Python for a novice programmer in an introductory programming course.\n\nExample 1: Write a function `count_greater_than_10(numbers)` that takes a list of integers and returns how many of them are greater than 10. Return 0 for an empty list.",
+      "followup": "Give me another worked example of counting."
+    },
+    {
+      "problem_id": "filterACollection",
+      "topic": "filtering a collection",
+      "problem_1": "Write a function `keep_positives(numbers)` that takes a list of integers and returns a new list containing only the positive numbers (greater than 0), in their original order.",
+      "prompt_1": "Create a worked example in Python for a novice programmer in an introductory programming course.\n\nExample 1: Write a function `keep_positives(numbers)` that takes a list of integers and returns a new list containing only the positive numbers (greater than 0), in their original order.",
+      "followup": "Give me another worked example of filtering a collection."
+    },
+    {
+      "problem_id": "sum",
+      "topic": "summing",
+      "problem_1": "Write a function `total(numbers)` that takes a list of numbers and returns their sum without using the built-in `sum()` function. Return 0 for an empty list.",
+      "prompt_1": "Create a worked example in Python for a novice programmer in an introductory programming course.\n\nExample 1: Write a function `total(numbers)` that takes a list of numbers and returns their sum without using the built-in `sum()` function. Return 0 for an empty list.",
+      "followup": "Give me another worked example of summing."
+    },
+    {
+      "problem_id": "findBestInCollection",
+      "topic": "finding the best item in a collection",
+      "problem_1": "Write a function `find_largest(numbers)` that takes a list of integers and returns the largest one without using the built-in `max()` function. Return `None` for an empty list.",
+      "prompt_1": "Create a worked example in Python for a novice programmer in an introductory programming course.\n\nExample 1: Write a function `find_largest(numbers)` that takes a list of integers and returns the largest one without using the built-in `max()` function. Return `None` for an empty list.",
+      "followup": "Give me another worked example of finding the best item in a collection."
+    },
+    {
+      "problem_id": "linearSearching",
+      "topic": "linear search",
+      "problem_1": "Write a function `first_negative(numbers)` that takes a list of integers and returns the first negative number in the list. Return `None` if the list contains no negative numbers.",
+      "prompt_1": "Create a worked example in Python for a novice programmer in an introductory programming course.\n\nExample 1: Write a function `first_negative(numbers)` that takes a list of integers and returns the first negative number in the list. Return `None` if the list contains no negative numbers.",
+      "followup": "Give me another worked example of linear search."
+    }
+  ]
+}

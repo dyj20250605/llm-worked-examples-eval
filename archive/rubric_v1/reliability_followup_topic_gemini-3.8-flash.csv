@@ -1,0 +1,5 @@
+criterion,pair,n,agreement_%,within_1_%,kappa_w,ci_low,ci_high
+C1,judge vs consensus,10,70.0,100.0,0.7,0.4,1.0
+C2,judge vs consensus,10,60.0,100.0,0.5,0.21,0.76
+C4,judge vs consensus,10,90.0,100.0,0.78,0.2,1.0
+C5,judge vs consensus,10,70.0,90.0,0.33,0.0,1.0
