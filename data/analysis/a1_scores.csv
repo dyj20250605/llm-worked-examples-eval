@@ -1,0 +1,11 @@
+model,criterion,mean,n0,n1,n2
+Claude,C1,1.93,0,1,14
+Claude,C2,1.6,0,6,9
+Claude,C3,2.0,0,0,15
+Claude,C4,1.8,0,3,12
+Claude,C5,2.0,0,0,15
+GPT,C1,0.0,15,0,0
+GPT,C2,1.73,2,0,13
+GPT,C3,2.0,0,0,15
+GPT,C4,1.0,0,15,0
+GPT,C5,1.07,0,14,1

@@ -1,0 +1,21 @@
+criterion,pattern,Claude,GPT,direction
+C1,counting,2.0,0.0,Claude higher
+C1,filtering,2.0,0.0,Claude higher
+C1,summing,1.67,0.0,Claude higher
+C1,finding the best,2.0,0.0,Claude higher
+C1,linear search,2.0,0.0,Claude higher
+C2,counting,2.0,2.0,equal
+C2,filtering,2.0,2.0,equal
+C2,summing,1.0,2.0,GPT higher
+C2,finding the best,2.0,2.0,equal
+C2,linear search,1.0,0.67,Claude higher
+C4,counting,2.0,1.0,Claude higher
+C4,filtering,2.0,1.0,Claude higher
+C4,summing,1.0,1.0,equal
+C4,finding the best,2.0,1.0,Claude higher
+C4,linear search,2.0,1.0,Claude higher
+C5,counting,2.0,1.0,Claude higher
+C5,filtering,2.0,1.0,Claude higher
+C5,summing,2.0,1.33,Claude higher
+C5,finding the best,2.0,1.0,Claude higher
+C5,linear search,2.0,1.0,Claude higher
