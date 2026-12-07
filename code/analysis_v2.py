@@ -1,7 +1,7 @@
 """Result analysis for rubric v2 (report A1-A4).
 
 Run from the repository root:  python code/analysis_v2.py
-Needs pandas, numpy, scipy. Writes every table to data/analysis/.
+Needs pandas, numpy, scipy, openpyxl. Writes every table, one sheet each, to data/analysis/analysis_v2.xlsx.
 
 Inputs
   data/judge/final_score.csv                  final scores (judge C1, C2, C4, C5 after R11; C3 from tests)
@@ -12,7 +12,7 @@ Inputs
 
 The repository has no rescore_KEY.csv, so the mapping R01-R10 -> generation is rebuilt by matching the text
 of each packet section to the 30 main generations (word-set Jaccard). The script stops if any match is not
-clearly ahead of the runner-up, and saves the mapping to data/analysis/rescore_key.csv.
+clearly ahead of the runner-up, and saves the mapping in the sheet rescore_key.
 Each item was scored by one human rater (column `rater`); the judge is compared with that score.
 """
 import html
@@ -46,8 +46,15 @@ def path(*parts):
     return os.path.join(ROOT, *parts)
 
 
+SHEETS = {}          # every table goes into one workbook: data/analysis/analysis_v2.xlsx
+
+
 def save(df, name, index=False):
-    df.to_csv(os.path.join(OUT, name), index=index, encoding="utf-8")
+    """Keep a table for the workbook; `name` is its sheet name."""
+    out = df.reset_index() if index else df.copy()
+    if isinstance(out.columns, pd.MultiIndex):
+        out.columns = ["_".join(str(x) for x in col if str(x)) for col in out.columns]
+    SHEETS[name] = out
     return df
 
 
@@ -135,7 +142,7 @@ detail = pd.read_csv(path("data", "judge", "judge_detail.csv"), dtype={"run": st
 assert len(final) == 30, f"expected 30 final scores, got {len(final)}"
 
 gens = load_generations()
-key = save(rebuild_key(gens), "rescore_key.csv")
+key = save(rebuild_key(gens), "rescore_key")
 
 human = read_xlsx_first_sheet(path("data", "human", "rescore", "human_score_v2.xlsx"))
 human.columns = [c.strip() for c in human.columns]
@@ -181,7 +188,7 @@ for r in pairs.to_dict("records"):
     for c in JUDGED:
         row[c] = f"{r[c + '_human']} / {r[c + '_judge']}"
     item_rows.append(row)
-save(pd.DataFrame(item_rows), "judge_vs_human_items.csv")
+save(pd.DataFrame(item_rows), "A4_judge_vs_human")
 
 rel_rows = []
 for c in JUDGED:
@@ -193,7 +200,7 @@ for c in JUDGED:
                      "judge_higher": int((j > h).sum()), "judge_lower": int((j < h).sum()),
                      "two_point": int((np.abs(j - h) == 2).sum()),
                      "adequate (kappa_w >= 0.61)": bool(weighted_kappa(h, j) >= 0.61)})
-reliability = save(pd.DataFrame(rel_rows), "reliability_v2.csv")
+reliability = save(pd.DataFrame(rel_rows), "A4_reliability")
 
 # per model: where do the disagreements sit
 by_model = []
@@ -203,7 +210,7 @@ for m, g in pairs.groupby("model"):
         by_model.append({"model": m, "criterion": c, "n": len(g), "agree": int((h == j).sum()),
                          "judge_higher": int((j > h).sum()), "judge_lower": int((j < h).sum()),
                          "human_mean": round(h.mean(), 2), "judge_mean": round(j.mean(), 2)})
-save(pd.DataFrame(by_model), "reliability_by_model_v2.csv")
+save(pd.DataFrame(by_model), "A4_by_model")
 
 dis = []
 det = detail.set_index(KEY + ["criterion"])
@@ -215,7 +222,7 @@ for r in pairs.to_dict("records"):
                         "pattern": r["pattern"], "run": r["run"], "criterion": c,
                         "human": r[c + "_human"], "judge": r[c + "_judge"],
                         "judge_rationale": d["rationale"], "judge_evidence": d["evidence"]})
-disagreements = save(pd.DataFrame(dis), "disagreements_v2.csv")
+disagreements = save(pd.DataFrame(dis), "A4_disagreements")
 
 # ---------------------------------------------------------------- A1-A3: final scores
 a1 = []
@@ -224,7 +231,7 @@ for m, g in final.groupby("model"):
         n = g[c].value_counts().reindex([0, 1, 2], fill_value=0)
         a1.append({"model": m, "criterion": c, "mean": round(g[c].mean(), 2),
                    "n0": int(n[0]), "n1": int(n[1]), "n2": int(n[2])})
-A1 = save(pd.DataFrame(a1), "a1_scores.csv")
+A1 = save(pd.DataFrame(a1), "A1_scores")
 
 all_met = final[(final[ALL] == 2).all(axis=1)].groupby("model").size().reindex(MODEL.values(), fill_value=0)
 met_rows = [{"model": m, "all_five_met": int(all_met[m]), "out_of": int((final["model"] == m).sum())}
@@ -234,7 +241,7 @@ for row in met_rows:
     g = final[final["model"] == row["model"]]
     for c in ALL:
         row[f"below_2_{c}"] = int((g[c] < 2).sum())
-save(pd.DataFrame(met_rows), "a1_all_criteria_met.csv")
+save(pd.DataFrame(met_rows), "A1_all_criteria_met")
 
 
 def cliffs_delta(x, y):
@@ -252,11 +259,11 @@ for c in ALL:
         p = mannwhitneyu(x, y, alternative="two-sided").pvalue
     a2.append({"criterion": c, "Claude_mean": round(x.mean(), 2), "GPT_mean": round(y.mean(), 2),
                "cliffs_delta": round(cliffs_delta(x, y), 2), "mann_whitney_p": p})
-A2 = save(pd.DataFrame(a2), "a2_model_comparison.csv")
+A2 = save(pd.DataFrame(a2), "A2_model_comparison")
 
 by_pattern = final.pivot_table(index="pattern", columns="model", values=JUDGED, aggfunc="mean").round(2)
 by_pattern = by_pattern.reindex(list(PATTERN.values()))
-save(by_pattern, "a2_by_pattern.csv", index=True)
+save(by_pattern, "A2_by_pattern", index=True)
 direction = {"Claude higher": 0, "GPT higher": 0, "equal": 0}
 dir_rows = []
 for c in JUDGED:
@@ -265,7 +272,7 @@ for c in JUDGED:
         d = "Claude higher" if cl > gp else "GPT higher" if gp > cl else "equal"
         direction[d] += 1
         dir_rows.append({"criterion": c, "pattern": p, "Claude": cl, "GPT": gp, "direction": d})
-save(pd.DataFrame(dir_rows), "a2_direction_by_pattern.csv")
+save(pd.DataFrame(dir_rows), "A2_direction")
 
 a3 = []
 for m, g in final.groupby("model"):
@@ -274,14 +281,14 @@ for m, g in final.groupby("model"):
         row[c] = int(sum(gg[c].value_counts().iloc[0] for _, gg in g.groupby("problem_id")))
     row["out_of"] = len(g)
     a3.append(row)
-A3 = save(pd.DataFrame(a3), "a3_stability.csv")
+A3 = save(pd.DataFrame(a3), "A3_stability")
 
 variation = final.groupby(["model", "judge_c5_variation"]).size().unstack(fill_value=0)
-save(variation, "c5_variation_by_model.csv", index=True)
+save(variation, "C5_variation", index=True)
 
 # GPT C2 = 0 cases and Claude C1 = 1 cases: the items behind the few non-uniform scores
 odd = final[((final.model == "GPT") & (final.C2 < 2)) | ((final.model == "Claude") & (final[JUDGED] < 2).any(axis=1))]
-save(odd[KEY + ["model"] + ALL + ["ex2_status", "judge_c5_variation"]], "items_below_2.csv")
+save(odd[KEY + ["model"] + ALL + ["ex2_status", "judge_c5_variation"]], "items_below_2")
 
 # ---------------------------------------------------------------- printout
 pd.set_option("display.width", 200)
@@ -297,4 +304,8 @@ print(by_pattern, "\n", direction, "\n")
 print("A3:\n", A3.to_string(index=False), "\n")
 print(variation, "\n")
 print(odd[KEY + ALL].to_string(index=False))
-print("\nSaved to", OUT)
+workbook = os.path.join(OUT, "analysis_v2.xlsx")
+with pd.ExcelWriter(workbook) as xw:          # needs openpyxl
+    for name, df in SHEETS.items():
+        df.to_excel(xw, sheet_name=name, index=False)
+print("\nSaved", len(SHEETS), "sheets to", workbook)

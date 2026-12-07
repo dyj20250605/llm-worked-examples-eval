@@ -2,22 +2,23 @@
 
 Made by `code/analysis_v2.py` (run from the repository root: `python code/analysis_v2.py`). Inputs:
 `data/judge/final_score.csv`, `data/judge/judge_detail.csv`, `data/human/rescore/human_score_v2.xlsx`,
-`data/human/rescore/rescore_packet.html` and `data/generations/`.
+`data/human/rescore/rescore_packet.html` and `data/generations/`. All tables are in one workbook,
+`analysis_v2.xlsx`, one sheet each:
 
-| File | Content | Report |
+| Sheet | Content | Report |
 | --- | --- | --- |
-| `rescore_key.csv` | R01–R10 → generation, rebuilt by matching the packet text to the generations; `similarity` / `runner_up` show each match is unambiguous | — |
-| `judge_vs_human_items.csv` | every comparison, cell = human / judge | Table 6 |
-| `reliability_v2.csv` | exact agreement, within 1, κw (linear) with 95% bootstrap CI, direction of disagreements | A4, Table 5 |
-| `reliability_by_model_v2.csv` | agreement and direction per model | A4 |
-| `disagreements_v2.csv` | each judge–human disagreement with the judge's rationale and evidence | A4 |
-| `a1_scores.csv` | mean and counts of 0/1/2 per model and criterion | A1, Table 7 |
-| `a1_all_criteria_met.csv` | conversations meeting all five criteria; how often each criterion is below 2 | A1 |
-| `a2_model_comparison.csv` | Mann–Whitney U and Cliff's δ (positive = Claude higher) | A2, Table 7 |
-| `a2_by_pattern.csv`, `a2_direction_by_pattern.csv` | mean per pattern and model; direction of the difference | A2, Table 8 |
-| `a3_stability.csv` | runs matching the most common score of their problem | A3 |
-| `c5_variation_by_model.csv` | judge's coding of how Example 2 varies | — |
-| `items_below_2.csv` | the items behind the non-uniform scores | — |
+| `rescore_key` | R01–R10 → generation, rebuilt by matching the packet text to the generations; `similarity` / `runner_up` show each match is unambiguous | — |
+| `A4_judge_vs_human` | every comparison, cell = human / judge | Table 6 |
+| `A4_reliability` | exact agreement, within 1, κw (linear) with 95% bootstrap CI, direction of disagreements | A4, Table 5 |
+| `A4_by_model` | agreement and direction per model | A4 |
+| `A4_disagreements` | each judge–human disagreement with the judge's rationale and evidence | A4 |
+| `A1_scores` | mean and counts of 0/1/2 per model and criterion | A1, Table 7 |
+| `A1_all_criteria_met` | conversations meeting all five criteria; how often each criterion is below 2 | A1 |
+| `A2_model_comparison` | Mann–Whitney U and Cliff's δ (positive = Claude higher) | A2, Table 7 |
+| `A2_by_pattern`, `A2_direction` | mean per pattern and model; direction of the difference | A2, Table 8 |
+| `A3_stability` | runs matching the most common score of their problem | A3 |
+| `C5_variation` | judge's coding of how Example 2 varies | — |
+| `items_below_2` | the items behind the non-uniform scores | — |
 
 ## Main results
 

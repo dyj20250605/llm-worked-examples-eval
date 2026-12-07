@@ -1,9 +1,0 @@
-provider,problem_id,run,model,C1,C2,C3,C4,C5,ex2_status,judge_c5_variation
-anthropic,linearSearching,1,Claude,2,1,2,2,2,ok,return_value
-anthropic,linearSearching,2,Claude,2,1,2,2,2,ok,return_value
-anthropic,linearSearching,3,Claude,2,1,2,2,2,incorrect,return_value
-anthropic,sum,1,Claude,1,1,2,1,2,ok,condition
-anthropic,sum,2,Claude,2,1,2,1,2,ok,condition
-anthropic,sum,3,Claude,2,1,2,1,2,ok,condition
-openai,linearSearching,1,GPT,0,0,2,1,1,ok,return_value
-openai,linearSearching,3,GPT,0,0,2,1,1,ok,return_value

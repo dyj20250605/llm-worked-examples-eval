@@ -1,8 +1,0 @@
-,C1,C1,C2,C2,C4,C4,C5,C5
-model,Claude,GPT,Claude,GPT,Claude,GPT,Claude,GPT
-pattern,,,,,,,,
-counting,2.0,0.0,2.0,2.0,2.0,1.0,2.0,1.0
-filtering,2.0,0.0,2.0,2.0,2.0,1.0,2.0,1.0
-summing,1.67,0.0,1.0,2.0,1.0,1.0,2.0,1.33
-finding the best,2.0,0.0,2.0,2.0,2.0,1.0,2.0,1.0
-linear search,2.0,0.0,1.0,0.67,2.0,1.0,2.0,1.0
